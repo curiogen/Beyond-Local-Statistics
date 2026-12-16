@@ -55,12 +55,18 @@ affiliations:
 
 # Fields Quarto does not define; used by tools/sync_metadata.py.
 publication:
-  version: 1.0.0
+  version: "0.9"
+  status: Working Draft
+  status-note: >-
+    This is a working draft. It has not yet been approved by all authors, and its content, author contributions
+    and statements may change before Version 1.0.0.
   year: 2026
   identity: CurioGen
   positions:
     Aaryan Singh: Bachelor's student
-  code-url: https://github.com/curiogen/Signatures-Induced-by-Network-Geometry
+  repository: https://github.com/curiogen/Signatures-Induced-by-Network-Geometry
+  # the corrected code is on this branch until Version 1.0.0 is merged and released
+  code-url: https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/tree/development/v1.0.0
   keywords: [network science, hyperbolic networks, random graphs, correlation spectra, null models]
   mentorship: >-
     This work was undertaken through the CurioGen research mentorship initiative.
@@ -68,12 +74,12 @@ publication:
     This work was conducted independently through the CurioGen research mentorship initiative. Institutional
     affiliations are provided for author identification only. The views, findings and conclusions presented in this
     work are those of the authors and do not necessarily reflect those of their affiliated institutions.
-  funding: >-
-    [To be confirmed by the authors before release.]
+  # Funding statement: left for the authors' final approval. Empty = no Funding section is shown.
+  funding:
   ai-assistance: >-
     AI-assisted tools were used to support code review, computational validation, documentation, language editing
-    and the preparation of figures. The authors reviewed all methods, results and interpretations and take
-    responsibility for the work.
+    and the preparation of figures. All methods, results and interpretations are subject to review and approval by
+    the authors.
   acknowledgements: >-
     We thank the maintainers of the Stanford Large Network Dataset Collection for making the empirical networks
     available.
@@ -82,5 +88,4 @@ publication:
     cit-HepPh [@Leskovec2005], email-Enron [@Klimt2004; @Leskovec2009] and twitch/DE [@Rozemberczki2021].
   code-availability: >-
     Code, numerical results, figure source data and instructions to reproduce every result are available at
-    <https://github.com/curiogen/Signatures-Induced-by-Network-Geometry>. An archived release with a DOI will be
-    added on publication.
+    <https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/tree/development/v1.0.0>.

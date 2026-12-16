@@ -4,7 +4,7 @@ subtitle: "Models, observables, spectral analysis and validation"
 ---
 
 This page gives the complete specification of the analysis. Every parameter is read from
-[`config/experiment.yaml`](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/blob/main/config/experiment.yaml),
+[`config/experiment.yaml`](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/blob/development/v1.0.0/config/experiment.yaml),
 and every equation below corresponds to a named function in `scripts/netgeom/`.
 
 ## Network models {#sec-models}

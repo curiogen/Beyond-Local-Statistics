@@ -75,7 +75,7 @@ $endif$
 $if(linestretch)$
   linestretch: $linestretch$,
 $endif$
-  thanks: [$for(by-author)$$if(it.attributes.corresponding)$Corresponding author: $it.name.literal$ (#link("mailto:$it.email$")[$it.email$]). $endif$$endfor$ \ $publication.disclaimer$],
+  thanks: [*Version $publication.version$ — $publication.status$.* $publication.status-note$ \ $for(by-author)$$if(it.attributes.corresponding)$Corresponding author: $it.name.literal$ (#link("mailto:$it.email$")[$it.email$]). $endif$$endfor$ \ $publication.disclaimer$],
 $if(linkcolor)$
   linkcolor: [$linkcolor$],
 $endif$

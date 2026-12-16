@@ -2,6 +2,7 @@
 title: "Beyond Local Statistics: Can Collective Network Signatures Reveal Underlying Geometry?"
 metadata-files: [_authors.yml]          # authors, affiliations, ORCID, correspondence
 date: last-modified
+published-title: "Working draft"
 date-format: "D MMMM YYYY"
 abstract: |
   Geometric models of complex networks explain scale-free degrees, clustering and navigability through a hidden
@@ -35,7 +36,7 @@ format:
 
 ::: {.content-visible when-format="html"}
 ::: {.version-note}
-Version 1.0.0 · draft for review · [Download PDF](index.pdf) · [Code and data](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry) · DOI to be assigned on release
+Version 0.9 — Working Draft · [Download PDF](index.pdf) · [Code and data](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/tree/development/v1.0.0)
 :::
 
 ::: {.author-note}

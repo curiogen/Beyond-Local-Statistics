@@ -49,4 +49,4 @@ affected, because each randomized network inherits the overlap of the subsample 
 
 Every panel's plotted numbers are in `figures/source_data/<panel>.csv`; the mapping from figures to panels,
 source data and code is in
-[`figures/FIGURES.md`](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/blob/main/figures/FIGURES.md).
+[`figures/FIGURES.md`](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/blob/development/v1.0.0/2.0%20Figures/FIGURES.md).

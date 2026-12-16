@@ -1,0 +1,61 @@
+# Render the article website (HTML and PDF) and deploy it to GitHub Pages:
+# https://curiogen.github.io/Beyond-Local-Statistics/
+#
+# Runs on every push to `main` and manually from the Actions tab, but only
+# while the repository is public: in a private repository the jobs are
+# skipped and nothing is published. To publish, make the repository public
+# and set Settings → Pages → Source to "GitHub Actions".
+#
+# The site is rendered from the data, tables and figures stored in this
+# repository; no analysis is run here.
+
+name: Publish website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: 1.10.18
+
+      - name: Render website and PDF
+        run: quarto render
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

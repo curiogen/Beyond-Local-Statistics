@@ -6,7 +6,7 @@ observables across ensembles of hyperbolic, Euclidean (Waxman), randomized and r
 - **Authors**: Aaryan Singh (Jaypee University of Information Technology, Solan, India) and Arvind Iyer
   (Princess Margaret Cancer Centre, University Health Network, Toronto, Canada; corresponding author). Conducted
   independently through the CurioGen research mentorship initiative; affiliations are for identification only.
-- **Version**: 1.0.0 (draft for review; not yet released)
+- **Version**: 0.9, Working Draft (not yet approved by all authors)
 - **Code and numerical results**: the research repository Signatures-Induced-by-Network-Geometry
 
 ## Rendering
@@ -65,3 +65,10 @@ python build_web_data.py /path/to/Signatures-Induced-by-Network-Geometry
 (Python with pandas and PyYAML, and the research repository's `netgeom` package, which the script imports from the
 given path). The script recomputes nothing. Check `git diff` afterwards: if the analysis reproduced exactly, only
 file timestamps change.
+
+## Deployment
+
+`.github/workflows/publish.yml` renders the site (HTML and PDF) and deploys it to GitHub Pages at
+<https://curiogen.github.io/Beyond-Local-Statistics/> on every push to `main`. The workflow does nothing while
+the repository is private; it publishes once the repository is public and Settings → Pages → Source is set to
+"GitHub Actions".

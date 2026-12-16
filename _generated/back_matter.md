@@ -14,13 +14,9 @@ This work was conducted independently through the CurioGen research mentorship i
 
 CRediT taxonomy. **Aaryan Singh:** Conceptualization, methodology, software, formal analysis, investigation, data curation, visualization, writing – original draft, writing – review & editing. **Arvind Iyer:** Conceptualization, methodology, validation, supervision, writing – review & editing.
 
-## Funding {.appendix}
-
-[To be confirmed by the authors before release.]
-
 ## Use of AI-assisted tools {.appendix}
 
-AI-assisted tools were used to support code review, computational validation, documentation, language editing and the preparation of figures. The authors reviewed all methods, results and interpretations and take responsibility for the work.
+AI-assisted tools were used to support code review, computational validation, documentation, language editing and the preparation of figures. All methods, results and interpretations are subject to review and approval by the authors.
 
 ## Acknowledgements {.appendix}
 
@@ -32,4 +28,4 @@ The empirical networks are publicly available from the Stanford Large Network Da
 
 ## Code availability {.appendix}
 
-Code, numerical results, figure source data and instructions to reproduce every result are available at <https://github.com/curiogen/Signatures-Induced-by-Network-Geometry>. An archived release with a DOI will be added on publication.
+Code, numerical results, figure source data and instructions to reproduce every result are available at <https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/tree/development/v1.0.0>.

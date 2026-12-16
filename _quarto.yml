@@ -15,15 +15,16 @@ project:
 
 website:
   title: "Beyond Local Statistics"
-  site-url: ""                 # set when the site is published
+  site-url: "https://curiogen.github.io/Beyond-Local-Statistics/"
+  favicon: assets/curiogen-mark.svg
   repo-url: https://github.com/curiogen/Signatures-Induced-by-Network-Geometry
   page-navigation: true
   back-to-top-navigation: true
   bread-crumbs: false
   navbar:
     background: light
-    logo: assets/curiogen_logo.png
-    logo-alt: "CurioGen Lab logo"
+    logo: assets/curiogen-mark.svg
+    logo-alt: "CurioGen logo"
     title: "Network Geometry"
     left:
       - text: Article
@@ -38,10 +39,10 @@ website:
         href: about.qmd
     right:
       - icon: github
-        href: https://github.com/curiogen/Signatures-Induced-by-Network-Geometry
+        href: https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/tree/development/v1.0.0
         aria-label: "Source code on GitHub"
   page-footer:
-    left: "CurioGen Lab · Version 1.0.0 (draft for review)"
+    left: "CurioGen · Version 0.9 — Working Draft"
     right: "Built with [Quarto](https://quarto.org)"
 
 bibliography: references.bib

@@ -22,7 +22,7 @@ META = yaml.safe_load((HERE / "_authors.yml").read_text())
 PUB = META["publication"]
 AFF = {a["id"]: a for a in META["affiliations"]}
 TITLE = "Beyond Local Statistics: Can Collective Network Signatures Reveal Underlying Geometry?"
-DRAFT = "DRAFT pending approval by the authors: contributions, funding statement, licence and DOI."
+DRAFT = "Draft metadata for a working version; licence, funding and DOI await the authors' final approval."
 
 
 def full(a):
@@ -50,7 +50,7 @@ def authors_md():
             links.append(f"[ORCID {a['orcid']}](https://orcid.org/{a['orcid']})")
         lines.append(" · ".join(links))
         out.append("  \n".join(lines))
-    return "\n\n".join(out) + "\n\n" + PUB["mentorship"] + "\n"
+    return "\n\n".join(out) + "\n\n" + PUB["mentorship"] + "\n\n" + f"*Version {PUB['version']}, {PUB['status']}.* {PUB['status-note']}\n"
 
 
 def back_matter_md():
@@ -69,12 +69,14 @@ def back_matter_md():
         ("Data availability", PUB["data-availability"]),
         ("Code availability", PUB["code-availability"]),
     ]
-    return "\n\n".join(f"## {h} {{.appendix}}\n\n{t.strip()}" for h, t in sections) + "\n"
+    # a statement left empty in _authors.yml (e.g. funding awaiting approval) is omitted, not shown as a placeholder
+    return "\n\n".join(f"## {h} {{.appendix}}\n\n{t.strip()}" for h, t in sections if t) + "\n"
 
 
 def title_note_md():
     corr = next(a for a in META["author"] if a.get("corresponding"))
-    return (f"A {PUB['identity']} research mentorship project · Correspondence: {full(corr)} "
+    return (f"{PUB['status-note']}\n\n"
+            f"A {PUB['identity']} research mentorship project · Correspondence: {full(corr)} "
             f"([{corr['email']}](mailto:{corr['email']})) · Affiliations are for identification only; "
             f"see the [institutional disclaimer](#institutional-disclaimer).\n")
 
@@ -83,8 +85,8 @@ def cite_md():
     names = " and ".join(f"{a['name']['family']}, {a['name']['given']}" for a in META["author"])
     key = f"{META['author'][0]['name']['family']}{PUB['year']}NetworkGeometry"
     return (f"```bibtex\n@misc{{{key},\n  author = {{{names}}},\n  title  = {{{TITLE}}},\n"
-            f"  year   = {{{PUB['year']}}},\n  note   = {{Version {PUB['version']}. {PUB['identity']} research mentorship initiative}},\n"
-            f"  url    = {{{PUB['code-url']}}}\n}}\n```\n")
+            f"  year   = {{{PUB['year']}}},\n  note   = {{Version {PUB['version']}, {PUB['status'].lower()}. {PUB['identity']} research mentorship initiative}},\n"
+            f"  url    = {{{PUB['repository']}}}\n}}\n```\n")
 
 
 def citation_cff():
@@ -97,7 +99,7 @@ def citation_cff():
                   f"    email: {a['email']}", f'    website: "{a["url"]}"']
         if a.get("orcid"):
             lines.append(f'    orcid: "https://orcid.org/{a["orcid"]}"')
-    lines += [f'repository-code: "{PUB["code-url"]}"', "abstract: >-",
+    lines += [f'repository-code: "{PUB["repository"]}"', "abstract: >-",
               "  Code, results and article for a study of correlation spectra of structural observables across",
               "  ensembles of hyperbolic, Euclidean (Waxman), randomized and empirical networks, conducted",
               f"  independently through the {PUB['identity']} research mentorship initiative.", "keywords:"]
@@ -118,10 +120,10 @@ def zenodo_json():
         "title": TITLE, "version": PUB["version"], "upload_type": "software",
         "description": ("Code, numerical results, figures and article for a study of correlation spectra of structural "
                         "observables across ensembles of hyperbolic, Euclidean (Waxman), randomized and empirical networks. "
-                        + " ".join(PUB["disclaimer"].split()) + f" {DRAFT}"),
+                        + " ".join(PUB["disclaimer"].split())),
         "creators": creators, "keywords": PUB["keywords"],
         "notes": " ".join(PUB["mentorship"].split()),
-        "related_identifiers": [{"identifier": PUB["code-url"], "relation": "isSupplementTo", "scheme": "url"}],
+        "related_identifiers": [{"identifier": PUB["repository"], "relation": "isSupplementTo", "scheme": "url"}],
     }, indent=2, ensure_ascii=False) + "\n"
 
 
