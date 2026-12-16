@@ -1,0 +1,51 @@
+::: {.interactive-figure #ill-mechanisms}
+
+::: {.ill-label}
+Interactive explorer · study results (read from `results/`)
+:::
+
+```{ojs}
+//| echo: false
+mcObs = FileAttachment("data/reference_observables.csv").csv({ typed: true })
+mcSum = FileAttachment("data/summary.csv").csv({ typed: true })
+mcLab = new Map((await FileAttachment("data/observables.csv").csv()).map((d) => [d.observable, d.label]))
+mcNames = ({ hyperbolic_ref: "Hyperbolic", waxman_ref: "Waxman", er_hyperbolic_ref: "Erdős–Rényi", dp_hyperbolic_ref: "Degree-preserving" })
+mcShort = ({ hyperbolic_ref: "Hyperbolic", waxman_ref: "Waxman", er_hyperbolic_ref: "ER", dp_hyperbolic_ref: "Deg.-pres." })
+mcColors = ({ hyperbolic_ref: "#4459c9", waxman_ref: "#b5338a", er_hyperbolic_ref: "#9aa0a8", dp_hyperbolic_ref: "#4a4f57" })
+viewof mcStat = Inputs.select(["transitivity", "four_point_delta", "degree_cv", "avg_path_length", "modularity", "mean_edge_jaccard"],
+  { value: "transitivity", format: (o) => mcLab.get(o), label: "conventional statistic" })
+```
+
+```{ojs}
+//| echo: false
+mcKeys = Object.keys(mcNames)
+mcL1 = mcSum.filter((d) => mcKeys.includes(d.ensemble))
+html`<div class="rx-grid">
+<figure>${Plot.plot({
+  width: 330, height: 230, marginLeft: 44, marginBottom: 40,
+  x: { domain: mcKeys, tickFormat: (k) => mcShort[k], label: null },
+  y: { label: `↑ ${mcLab.get(mcStat)}` },
+  marks: [
+    Plot.boxY(mcObs, { x: "ensemble", y: mcStat, fill: (d) => mcColors[d.ensemble], fillOpacity: 0.35, stroke: (d) => mcColors[d.ensemble], r: 1.2 }),
+    Plot.tip(mcObs, Plot.pointer(Plot.groupX({ y: "median", title: "median" }, { x: "ensemble", y: mcStat, title: mcStat })))
+  ]})}<figcaption>A single-network statistic: distribution over 200 networks per model (box: median and quartiles).</figcaption></figure>
+<figure>${Plot.plot({
+  width: 330, height: 230, marginLeft: 44, marginBottom: 40,
+  x: { domain: mcKeys, tickFormat: (k) => mcShort[k], label: null }, y: { domain: [0, 0.5], label: "↑ λ₁/p" },
+  marks: [
+    Plot.ruleX(mcL1, { x: "ensemble", y1: "lambda1_share_ci_low", y2: "lambda1_share_ci_high", stroke: (d) => mcColors[d.ensemble], strokeWidth: 2 }),
+    Plot.dot(mcL1, { x: "ensemble", y: "lambda1_share", fill: (d) => mcColors[d.ensemble], r: 4, tip: true,
+      title: (d) => `${mcNames[d.ensemble]}\nλ₁/p = ${d.lambda1_share.toFixed(3)}\n95 % BCa ${d.lambda1_share_ci_low.toFixed(3)}–${d.lambda1_share_ci_high.toFixed(3)}` }),
+    Plot.ruleY([mcL1[0].null_lambda1_share_q95], { stroke: "#c4c8ce", strokeDasharray: "3,3" })
+  ]})}<figcaption>The ensemble statistic: leading-mode share with 95 % BCa interval; dashed: shuffled control.</figcaption></figure>
+</div>`
+```
+
+::: {.ill-caption}
+**Same concentration, different mechanisms.** Reference ensembles of the four models (N = 100, mean degree 6, 200
+networks each). Statistics of individual networks, such as transitivity or the four-point δ, separate the models
+clearly. The leading-mode share of the observable correlation matrix does not separate geometry from randomness:
+both randomized versions of the hyperbolic networks (ER, Erdős–Rényi; Deg.-pres., degree-preserving) are *more*
+concentrated than the hyperbolic networks themselves.
+:::
+:::

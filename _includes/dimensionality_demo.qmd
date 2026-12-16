@@ -1,0 +1,78 @@
+::: {.interactive-figure #ill-dimension}
+
+::: {.ill-label}
+Interactive illustration · simulated in your browser · not study data
+:::
+
+```{ojs}
+//| echo: false
+import { rng as dmRng, normal as dmNormal, pearson as dmPearson, eigSym as dmEig } from "./js/netmodels.js"
+
+viewof dmPreset = Inputs.radio(["independent", "two moderate blocks", "one redundant block"],
+  { value: "two moderate blocks", label: "observables are" })
+viewof dm = Inputs.form({
+  M: Inputs.range([10, 500], { value: 200, step: 10, label: "realizations M" }),
+  rho: Inputs.range([0, 0.98], { value: dmPreset === "independent" ? 0 : dmPreset === "one redundant block" ? 0.95 : 0.5,
+                                 step: 0.01, label: "correlation within a block" })
+})
+viewof dmSeed = Inputs.button("New sample", { value: 1, reduce: (v) => v + 1 })
+```
+
+```{ojs}
+//| echo: false
+dmP = 12
+// block membership: which shared factor drives each observable (-1 = none)
+dmBlocks = dmPreset === "independent" ? Array(12).fill(-1)
+         : dmPreset === "one redundant block" ? [0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1]
+         : [0, 0, 0, 0, 1, 1, 1, 1, -1, -1, -1, -1]
+dmX = {
+  const rand = dmRng(1000 + dmSeed), a = Math.sqrt(dm.rho), b = Math.sqrt(1 - dm.rho);
+  return Array.from({ length: dm.M }, () => {
+    const f = [dmNormal(rand), dmNormal(rand)];
+    return dmBlocks.map((g) => g < 0 ? dmNormal(rand) : a * f[g] + b * dmNormal(rand));
+  });
+}
+dmC = dmPearson(dmX)
+dmE = dmEig(dmC)
+dmMP = (1 + Math.sqrt(dmP / (dm.M - 1))) ** 2
+dmCum = dmE.values.reduce((acc, v, i) => (acc.push((i ? acc[i - 1] : 0) + Math.max(v, 0) / dmP), acc), [])
+dmCells = dmC.flatMap((row, i) => row.map((r, j) => ({ i: i + 1, j: j + 1, r })))
+```
+
+```{ojs}
+//| echo: false
+html`<div class="dm-grid">
+<figure>${Plot.plot({
+  width: 210, height: 210, marginLeft: 34, marginBottom: 30,
+  x: { label: "observable 1 →", ticks: 3 }, y: { label: "↑ observable 2", ticks: 3 },
+  marks: [Plot.dot(dmX, { x: (d) => d[0], y: (d) => d[1], r: 1.6, fill: "#4459c9", fillOpacity: 0.6 })]
+})}<figcaption>Each dot is one realization. r = ${dmC[0][1].toFixed(2)}</figcaption></figure>
+<figure>${Plot.plot({
+  width: 210, height: 210, marginLeft: 24, marginBottom: 24, padding: 0,
+  x: { label: null, ticks: [] }, y: { label: null, ticks: [] },
+  color: { type: "linear", domain: [-1, 0, 1], range: ["#3b54c4", "#f3f3f3", "#c8462a"] },
+  marks: [Plot.cell(dmCells, { x: "j", y: "i", fill: "r", tip: true, title: (d) => `observables ${d.i} and ${d.j}\nr = ${d.r.toFixed(2)}` })]
+})}<figcaption>Correlation matrix (red positive, blue negative)</figcaption></figure>
+<figure>${Plot.plot({
+  width: 240, height: 210, marginLeft: 34, marginBottom: 30,
+  x: { label: "mode k →", ticks: 6 }, y: { label: "↑ eigenvalue λk", zero: true },
+  marks: [
+    Plot.ruleY([dmMP], { stroke: "#8a8f98", strokeDasharray: "3,3" }),
+    Plot.text([dmMP], { x: 12, y: (d) => d, text: () => "independence limit", textAnchor: "end", dy: -6, fill: "#5f6368" }),
+    Plot.rectY(dmE.values.map((v, k) => ({ k: k + 1, v })), { x1: (d) => d.k - 0.38, x2: (d) => d.k + 0.38, y: "v", fill: "#4459c9",
+      tip: true, title: (d) => `mode ${d.k}\nλ = ${d.v.toFixed(2)}\n${(100 * d.v / dmP).toFixed(1)} % of variance` })
+  ]
+})}<figcaption>Spectrum. λ₁/p = ${(dmE.values[0] / dmP).toFixed(2)}; first 3 modes carry ${(100 * dmCum[2]).toFixed(0)} %</figcaption></figure>
+</div>`
+```
+
+::: {.ill-caption}
+**Correlation blocks shape the spectrum.** Twelve simulated observables, some driven by a shared hidden factor.
+Each block of mutually correlated observables produces one large eigenvalue; the rest of the spectrum stays near 1.
+Two cautions follow. With *independent* observables and few realizations (drag *M* down to 10–30), the largest
+eigenvalue still rises well above 1, up to the dashed Marchenko–Pastur limit: concentration from finite sampling alone.
+With *one redundant block* (several near-copies of the same quantity) the leading mode carries a large share of the
+variance, yet nothing about the mechanism has changed: we simply measured the same thing several times. A low-dimensional
+spectrum therefore says that *some* constraint couples the observables, not *which* one.
+:::
+:::

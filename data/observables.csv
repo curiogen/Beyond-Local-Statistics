@@ -1,0 +1,16 @@
+observable,label,definition
+mean_degree,mean degree,mean degree 2m/n
+degree_cv,degree CV,coefficient of variation of the degree (s.d. / mean)
+max_degree_frac,max degree / (n−1),largest degree / (n - 1)
+degree_assortativity,assortativity,Pearson correlation of degrees at the two ends of an edge
+mean_core_number,mean core number,mean over nodes of the core number (largest k such that the node belongs to the k-core)
+transitivity,transitivity,3 x triangles / connected triples
+avg_local_clustering,local clustering,mean local clustering coefficient (nodes of degree < 2 count as 0)
+deg_clust_corr,degree–clustering corr.,Pearson correlation between node degree and local clustering
+mean_edge_jaccard,edge Jaccard,"mean over edges (u, v) of |N(u) & N(v)| / |N(u) | N(v)|"
+modularity,modularity,modularity of the Louvain partition
+community_size_cv,community-size CV,coefficient of variation of Louvain community sizes
+avg_path_length,path length,mean shortest-path length (BFS from up to 200 random sources)
+eff_diameter_90,eff. diameter,"effective diameter: distance within which 90 % of the same node pairs lie, linearly interpolated between integer hops"
+spectral_radius_ratio,spectral radius / mean deg.,largest adjacency eigenvalue / mean degree
+four_point_delta,four-point δ,mean Gromov four-point delta over 2000 random node quadruples (hops)

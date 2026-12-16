@@ -1,0 +1,81 @@
+::: {.interactive-figure #ill-results}
+
+::: {.ill-label}
+Interactive explorer · study results (read from `results/spectra/`)
+:::
+
+```{ojs}
+//| echo: false
+rxSummary = FileAttachment("data/summary.csv").csv({ typed: true })
+rxEig = FileAttachment("data/eigenvalues.csv").csv({ typed: true })
+rxVec = FileAttachment("data/eigenvectors.csv").csv({ typed: true })
+rxCorr = FileAttachment("data/correlations.csv").csv({ typed: true })
+rxLabels = FileAttachment("data/observables.csv").csv()
+rxLabel = new Map(rxLabels.map((d) => [d.observable, d.label]))
+rxDef = new Map(rxLabels.map((d) => [d.observable, d.definition]))
+rxNice = (n) => n.replace(/^er_/, "Erdős–Rényi of ").replace(/^dp_/, "degree-preserving of ")
+  .replace("hyperbolic_", "hyperbolic · ").replace("waxman_", "Waxman · ").replace("empirical_", "network · ")
+  .replace("· ref", "· reference")
+rxColor = (n) => n.startsWith("er_") ? "#9aa0a8" : n.startsWith("dp_") ? "#4a4f57"
+  : n.startsWith("hyperbolic") ? "#4459c9" : n.startsWith("waxman") ? "#b5338a" : "#e0622a"
+```
+
+```{ojs}
+//| echo: false
+viewof rxSel = Inputs.select(rxSummary.map((d) => d.ensemble), {
+  multiple: 6, value: ["hyperbolic_ref", "er_hyperbolic_ref", "dp_hyperbolic_ref", "empirical_twitch"],
+  format: rxNice, label: "ensembles (⌘/Ctrl-click for several)" })
+viewof rxHeat = Inputs.select(rxSummary.map((d) => d.ensemble), { value: "hyperbolic_ref", format: rxNice, label: "correlation matrix of" })
+```
+
+```{ojs}
+//| echo: false
+rxE = rxEig.filter((d) => rxSel.includes(d.ensemble))
+rxOrder = rxVec.filter((d) => d.ensemble === "hyperbolic_ref" && d.mode === 1).sort((a, b) => b.loading - a.loading).map((d) => d.observable)
+rxV = rxVec.filter((d) => rxSel.includes(d.ensemble) && d.mode === 1)
+rxC = rxCorr.filter((d) => d.ensemble === rxHeat)
+rxColors = ({ domain: rxSel, range: rxSel.map(rxColor) })
+html`<div class="rx-grid">
+<figure>${Plot.plot({
+  width: 330, height: 240, marginLeft: 44, y: { type: "log", label: "↑ eigenvalue λk" }, x: { label: "mode k →" },
+  color: rxColors,
+  marks: [
+    Plot.line(rxE, { x: "mode", y: "null_q95", z: "ensemble", stroke: "#c4c8ce", strokeDasharray: "3,3" }),
+    Plot.line(rxE, { x: "mode", y: "eigenvalue", stroke: "ensemble" }),
+    Plot.dot(rxE, { x: "mode", y: "eigenvalue", fill: "ensemble", r: 2.5, tip: true,
+      title: (d) => `${rxNice(d.ensemble)}\nmode ${d.mode}: λ = ${d.eigenvalue.toFixed(3)}\n${(100 * d.share).toFixed(1)} % of variance\nshuffled 95th pct.: ${d.null_q95.toFixed(3)}` })
+  ]})}<figcaption>Eigenvalues; dashed: shuffled control (95th percentile).</figcaption></figure>
+<figure>${Plot.plot({
+  width: 330, height: 240, marginLeft: 44, y: { domain: [0, 1], label: "↑ cumulative share" }, x: { label: "modes →" },
+  color: rxColors,
+  marks: [
+    Plot.line(rxE, { x: "mode", y: "cumulative_share", stroke: "ensemble" }),
+    Plot.dot(rxE, { x: "mode", y: "cumulative_share", fill: "ensemble", r: 2.5, tip: true,
+      title: (d) => `${rxNice(d.ensemble)}\nfirst ${d.mode} modes: ${(100 * d.cumulative_share).toFixed(1)} %` })
+  ]})}<figcaption>Cumulative explained variance.</figcaption></figure>
+</div>
+<figure>${Plot.plot({
+  width: 680, height: 40 + 17 * rxOrder.length, marginLeft: 170, x: { label: "loading on v₁ →", grid: true },
+  y: { domain: rxOrder, tickFormat: (o) => rxLabel.get(o), label: null },
+  color: rxColors,
+  marks: [
+    Plot.ruleX([0], { stroke: "#5f6368" }),
+    Plot.dot(rxV, { x: "loading", y: "observable", fill: "ensemble", r: 4, tip: true,
+      title: (d) => `${rxNice(d.ensemble)}\n${rxLabel.get(d.observable)}: ${d.loading.toFixed(3)}\n${rxDef.get(d.observable)}` })
+  ]})}<figcaption>Leading-mode loadings. The sign of an eigenvector is arbitrary (here the largest component is positive), so compare patterns, not signs.</figcaption></figure>
+<figure>${Plot.plot({
+  width: 520, height: 470, marginLeft: 150, marginBottom: 130, padding: 0,
+  x: { domain: rxOrder, tickFormat: (o) => rxLabel.get(o), tickRotate: -60, label: null },
+  y: { domain: rxOrder, tickFormat: (o) => rxLabel.get(o), label: null },
+  color: { type: "linear", domain: [-1, 0, 1], range: ["#3b54c4", "#f3f3f3", "#c8462a"], legend: true, label: "Pearson r" },
+  marks: [Plot.cell(rxC, { x: "observable_b", y: "observable_a", fill: "r", tip: true,
+    title: (d) => `${rxLabel.get(d.observable_a)} × ${rxLabel.get(d.observable_b)}\nr = ${d.r.toFixed(3)}` })]
+})}<figcaption>Correlation matrix of ${rxNice(rxHeat)}; observables ordered as in Figure 3d.</figcaption></figure>`
+```
+
+::: {.ill-caption}
+**Explore the results.** Choose ensembles to compare their spectra, cumulative variance and leading modes, and choose
+one ensemble to see its full correlation matrix. Hover for exact values. All numbers are read from the saved results
+of the analysis (`results/spectra/`); nothing is recomputed in the browser.
+:::
+:::

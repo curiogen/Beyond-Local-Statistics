@@ -1,0 +1,78 @@
+::: {.interactive-figure #ill-hyperbolic}
+
+::: {.ill-label}
+Interactive illustration · simulated in your browser · not study data
+:::
+
+```{ojs}
+//| echo: false
+import { hyperbolic as hxGen, hypDist, fermiDirac } from "./js/netmodels.js"
+
+viewof hx = Inputs.form({
+  T: Inputs.range([0.1, 0.9], { value: 0.5, step: 0.05, label: "temperature T" }),
+  gamma: Inputs.range([2.1, 3.5], { value: 2.5, step: 0.1, label: "exponent γ" }),
+  node: Inputs.range([1, 60], { value: 8, step: 1, label: "highlight node (birth order)" })
+})
+```
+
+```{ojs}
+//| echo: false
+hxG = hxGen({ N: 60, T: hx.T, k: 5, gamma: hx.gamma, seed: 11 })
+hxRmax = Math.max(...hxG.r)
+hxSel = hx.node - 1
+hxNbrs = new Set(hxG.edges.filter(([a, b]) => a === hxSel || b === hxSel).map(([a, b]) => (a === hxSel ? b : a)))
+hxNodes = hxG.r.map((r, i) => ({
+  i, r, theta: hxG.theta[i], x: r / hxRmax * Math.cos(hxG.theta[i]), y: r / hxRmax * Math.sin(hxG.theta[i]),
+  role: i === hxSel ? "selected" : hxNbrs.has(i) ? "neighbour" : "other",
+  d: i === hxSel ? 0 : hypDist(hxG.r[hxSel], r, Math.PI - Math.abs(Math.PI - Math.abs(hxG.theta[hxSel] - hxG.theta[i])))
+}))
+hxCurve = d3.range(0, 2.2 * hxG.R, hxG.R / 100).map((d) => ({ d, p: fermiDirac(d, hxG.R, hx.T) }))
+```
+
+```{ojs}
+//| echo: false
+html`<div class="hx-grid">
+<figure>${Plot.plot({
+  width: 300, height: 300, margin: 8, aspectRatio: 1,
+  x: { domain: [-1.05, 1.05], axis: null }, y: { domain: [-1.05, 1.05], axis: null },
+  marks: [
+    Plot.dot([[0, 0]], { r: 135, stroke: "#d9dce1" }),
+    Plot.link(hxG.edges, { x1: ([a]) => hxNodes[a].x, y1: ([a]) => hxNodes[a].y, x2: ([, b]) => hxNodes[b].x, y2: ([, b]) => hxNodes[b].y,
+      stroke: ([a, b]) => (a === hxSel || b === hxSel) ? "#4459c9" : "#b8bcc4",
+      strokeOpacity: ([a, b]) => (a === hxSel || b === hxSel) ? 0.9 : 0.35, strokeWidth: 0.8 }),
+    Plot.dot(hxNodes, { x: "x", y: "y", r: (d) => d.role === "selected" ? 5 : 3,
+      fill: (d) => d.role === "other" ? "white" : "#4459c9", stroke: (d) => d.role === "other" ? "#8a8f98" : "#4459c9",
+      tip: true, title: (d) => `node ${d.i + 1} (birth order)\nradius r = ${d.r.toFixed(2)}\nangle θ = ${(d.theta * 180 / Math.PI).toFixed(0)}°\ndistance to node ${hx.node}: ${d.d.toFixed(2)}` })
+  ]})}
+<figcaption>Native representation of the hyperbolic disk: the distance of a node from the centre is its radial
+coordinate r, its direction is θ. Node ${hx.node} and its links are highlighted.</figcaption></figure>
+<figure>${Plot.plot({
+  width: 300, height: 140, marginLeft: 40, marginBottom: 32,
+  x: { label: "hyperbolic distance d →", domain: [0, 2.2 * hxG.R] }, y: { label: "↑ p(link)", domain: [0, 1] },
+  marks: [
+    Plot.ruleX([hxG.R], { stroke: "#d9dce1" }),
+    Plot.text([hxG.R], { x: (d) => d, y: 0.95, text: () => "R", dx: 6, fill: "#5f6368" }),
+    Plot.line(hxCurve, { x: "d", y: "p", stroke: "#4459c9", strokeWidth: 1.6 }),
+    Plot.dot(hxNodes.filter((d) => d.role !== "selected"), { x: "d", y: (d) => fermiDirac(d.d, hxG.R, hx.T),
+      fill: (d) => d.role === "neighbour" ? "#4459c9" : "white", stroke: "#8a8f98", r: 2.5 })
+  ]})}
+${Plot.plot({
+  width: 300, height: 140, marginLeft: 40, marginBottom: 32,
+  x: { label: "birth order i →" }, y: { label: "↑ radius r", zero: true },
+  marks: [
+    Plot.line(hxNodes, { x: (d) => d.i + 1, y: "r", stroke: "#4459c9" }),
+    Plot.dot([hxNodes[hxSel]], { x: (d) => d.i + 1, y: "r", fill: "#4459c9", r: 4 })
+  ]})}
+<figcaption>Top: connection probability p(d) = 1 / (1 + e<sup>(d − R)/2T</sup>); dots are the other nodes, filled if
+linked to node ${hx.node}. Bottom: older nodes sit closer to the centre (popularity),
+r<sub>i</sub> = β·2 ln i + (1 − β)·2 ln N with β = 1/(γ − 1) = ${(1 / (hx.gamma - 1)).toFixed(2)}.</figcaption></figure>
+</div>`
+```
+
+::: {.ill-caption}
+**Popularity and similarity in the hyperbolic disk** (N = 60, expected mean degree 5). Two nodes are close in hyperbolic
+distance when both are near the centre (popular) or when their angles are similar. Lowering *T* makes the
+connection probability a sharper step at *R*, so links are more strictly local and clustering rises; raising *γ*
+spreads the radii less (smaller β), so hubs become weaker.
+:::
+:::

@@ -1,0 +1,164 @@
+---
+title: "Methods"
+subtitle: "Models, observables, spectral analysis and validation"
+---
+
+This page gives the complete specification of the analysis. Every parameter is read from
+[`config/experiment.yaml`](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/blob/main/config/experiment.yaml),
+and every equation below corresponds to a named function in `scripts/netgeom/`.
+
+## Network models {#sec-models}
+
+All synthetic ensembles share two controlled quantities: the number of nodes $N$ and the expected mean degree $k$.
+Everything else (clustering, the largest degree, connectedness, path lengths) emerges from the model.
+
+### Hyperbolic model {#sec-hyperbolic}
+
+We use a static snapshot of the popularity–similarity optimization (PSO) model with popularity fading
+[@Papadopoulos2012]. Node $i = 1, \dots, N$ (in order of birth) receives an angular coordinate
+$\theta_i \sim \mathrm{U}[0, 2\pi)$ and the radial coordinate it would have after the last node arrived,
+
+$$
+r_i = \beta \, 2\ln i + (1-\beta)\, 2 \ln N, \qquad \beta = \frac{1}{\gamma - 1},
+$$ {#eq-radii}
+
+so that older nodes sit closer to the centre of the hyperbolic disk. With this radial profile the node density
+grows as $e^{r/(2\beta)}$, which corresponds to a degree distribution $P(\kappa) \sim \kappa^{-\gamma}$ with
+$\gamma = 1 + 1/\beta$ [@Krioukov2010; @Papadopoulos2012]. Distances are measured in the hyperbolic plane of
+curvature $-1$,
+
+$$
+\cosh d_{ij} = \cosh r_i \cosh r_j - \sinh r_i \sinh r_j \cos \Delta\theta_{ij},
+\qquad \Delta\theta_{ij} = \pi - \bigl|\pi - |\theta_i - \theta_j|\bigr|,
+$$ {#eq-dist}
+
+and every pair is linked independently with the Fermi–Dirac probability
+
+$$
+p_{ij} = \frac{1}{1 + e^{(d_{ij} - R)/(2T)}} .
+$$ {#eq-fermi}
+
+The temperature $T \in (0, 1)$ sets how sharply the probability drops at $d = R$ and therefore controls
+clustering. The scale $R$ is not fixed in advance: for each $(N, T, k, \gamma)$ it is found by bisection so that
+the expected mean degree, $(N-1)\,\mathbb{E}[p_{ij}]$, equals $k$ (`calibrate_hyperbolic_R`; the expectation is
+a Monte Carlo average over $4\times10^5$ random pairs with a fixed seed).
+Unlike the growing PSO model, in which each new node attaches to existing ones, this construction draws all links
+at once from the final coordinates. It is therefore a hyperbolic random graph whose radial profile follows PSO
+with popularity fading.
+
+### Euclidean Waxman model {#sec-waxman}
+
+Nodes are placed uniformly in the unit square and linked with probability
+$q\, e^{-d_{ij}/(\alpha L)}$, where $d_{ij}$ is the Euclidean distance and $L = \sqrt{2}$ the largest possible
+distance [@Waxman1988]. The distance scale $\alpha$ sets how local the links are, and the prefactor $q$ is
+computed so that the expected mean degree equals $k$ (`calibrate_waxman_q`). For small $N$ and small $\alpha$
+the target degree cannot be reached with $q \le 1$ (for example $\alpha = 0.1$ at $N = 50$, $k = 6$), so the more
+local setting $\alpha = 0.1$ is used only at $N = 100$.
+
+### Randomized controls {#sec-nulls}
+
+Each network $G$ of an ensemble, synthetic or empirical, is paired with two randomized versions:
+
+- **Erdős–Rényi** $G(n, m)$: a uniformly random graph with the same number of nodes and edges as $G$
+  [@ErdosRenyi1959]. Only the density is kept.
+- **Degree-preserving**: $G$ rewired by $10\,m$ double-edge swaps, each replacing edges
+  $(a,b),(c,d)$ by $(a,d),(c,b)$ when this creates no self-loop or duplicate edge [@MaslovSneppen2002]. Every node
+  keeps its degree; clustering, communities and any geometric locality are randomized.
+
+### Experimental design {#sec-design}
+
+The hyperbolic reference point is $(N, T, k, \gamma) = (100, 0.5, 6, 2.5)$, and each parameter is varied one at a
+time: $N \in \{50, 200\}$, $T \in \{0.3, 0.7\}$, $k \in \{4, 8\}$, $\gamma \in \{2.0, 3.0\}$. The Waxman reference is
+$(N, k, \alpha) = (100, 6, 0.2)$, with the same variations of $N$ and $k$ and $\alpha \in \{0.1, 0.3\}$. Both
+references are also run at $N = 1000$ as a finite-size check. Every configuration has $M = 200$ realizations;
+the two references have $M = 1000$, from which the ensemble-size analysis draws subsets.
+
+### Random numbers {#sec-seeds}
+
+Realization $i$ of ensemble $e$ uses the NumPy stream `SeedSequence([20260101, e, i])`; its Erdős–Rényi and
+degree-preserving versions use child streams of the same sequence. Any single network can therefore be
+regenerated on its own (the example networks in Figures 1 and 2 are regenerated this way and checked against the
+stored edges).
+
+## Empirical networks {#sec-data}
+
+{{< include _generated/datasets.md >}}
+
+An ensemble of an empirical network consists of $M = 200$ connected subsamples of 3000 nodes. Each subsample is
+grown by breadth-first search from a uniformly random start node, visiting neighbours in random order, and the
+subgraph induced by the visited nodes is kept. Subsamples of the same network overlap ([Supplementary S6](supplementary.qmd#sec-s-overlap)), so they are not independent realizations of a generative process; we return to this limitation
+in the article.
+
+## Observables {#sec-observables}
+
+Every network, synthetic or empirical, is described by the same $p = 15$ observables, computed on its largest
+connected component with one definition each (`scripts/netgeom/observables.py`). The fraction of nodes in the
+largest component is recorded separately and is not an observable.
+
+{{< include _generated/observables.md >}}
+
+Three observables use sampling, with a seed derived from the network's position in the ensemble: path lengths
+(breadth-first search from up to 200 random sources), community detection (Louvain [@Blondel2008]) and the
+four-point $\delta$ (2000 random quadruples among up to 100 sampled nodes [@AbuAta2016]).
+
+## Correlation and spectral analysis {#sec-spectral}
+
+For an ensemble of $M$ networks, the observables form a matrix $X \in \mathbb{R}^{M\times p}$ with one row per
+network. Each column is standardized, $z_{ma} = (X_{ma} - \bar X_a)/s_a$ with the unbiased standard deviation, and
+the Pearson correlation matrix is
+
+$$
+C_{ab} = \frac{1}{M-1}\sum_{m=1}^{M} z_{ma}\, z_{mb}.
+$$ {#eq-corr}
+
+Its eigendecomposition $C v_k = \lambda_k v_k$ is sorted so that $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_p$;
+modes are numbered from 1. Since $\operatorname{tr} C = p$, the share of variance on mode $k$ is $\lambda_k/p$.
+We report
+
+$$
+\frac{\lambda_1}{p}, \qquad
+\sum_{k\le r}\frac{\lambda_k}{p}, \qquad
+\mathrm{PR} = \frac{\bigl(\sum_k \lambda_k\bigr)^2}{\sum_k \lambda_k^2},
+$$ {#eq-summaries}
+
+the leading-mode share, the cumulative share of the first $r$ modes and the participation ratio, an effective
+number of modes between 1 and $p$. Eigenvectors are unit vectors whose sign is fixed so that the largest
+component is positive; comparisons use $|\cos(v, w)| = |v\cdot w|$, which does not depend on sign.
+
+The same set of observables is used for every ensemble. An observable is removed everywhere if it is constant or
+missing in more than 5 % of the networks of any ensemble; networks with a missing value are dropped from their
+ensemble. With the final design no observable had to be removed.
+
+## Statistical checks {#sec-validation}
+
+| Question | Method | Where |
+|---|---|---|
+| How much concentration would independent observables show? | Shuffle each column independently (1000 times) and recompute the spectrum; compare with the Marchenko–Pastur edge $(1+\sqrt{p/(M-1)})^2$ [@MarchenkoPastur1967] | Figs. 3–6 |
+| How precise is $\lambda_1/p$? | Bias-corrected and accelerated (BCa) bootstrap over networks, 2000 resamples [@Efron1987] | Figs. 3, 6 |
+| How does $M$ affect the result? | 200 random subsets of size $M = 10, \dots, 500$ from the $M = 1000$ references | Fig. 4a–b |
+| Does a parameter change move the leading mode? | $\lvert\cos\rvert$ between $v_1$ of each variation and of the reference, against 500 pairs of disjoint $M=200$ subsets of the reference | Fig. 4c |
+| Is concentration driven by near-duplicate observables? | Group observables linked by $\lvert r\rvert > 0.9$, keep one per group, recompute $\lambda_1/p$ | Fig. 4d |
+| Can the correlation pattern tell models apart? | Distance $D$ between correlation matrices (below) and $\lvert\cos\rvert$ between leading eigenvectors, against two independent ensembles of the same model | Fig. 5b–c |
+| Do real networks differ from their randomized versions? | $D$ between two disjoint halves of the subsamples, against one half and the randomized versions of the other half; 200 random splits | Fig. 6b |
+
+: Statistical checks. {#tbl-validation}
+
+**Correlation-matrix distance.** For correlation matrices $C$ and $C'$ over the same $p$ observables,
+$D(C, C') = \bigl[\tfrac{2}{p(p-1)}\sum_{a<b}(C_{ab} - C'_{ab})^2\bigr]^{1/2}$, the root-mean-square difference of the
+off-diagonal correlations. The diagonal is omitted (it is always 1) and the average over pairs makes $D$
+independent of $p$; $0 \le D \le 2$. For the synthetic references, each between-model value compares random
+subsets of $M = 200$ networks drawn from the two 1000-network pools; each within-model value compares two disjoint
+subsets of $M = 200$ from one pool, so both carry the same sampling noise. Each comparison is repeated 200 times.
+For the real networks, the 200 subsamples are split at random into two halves of 100; the within-network value
+compares the two halves, and the between values compare one half with the Erdős–Rényi or degree-preserving
+versions of the other half, so that no subsample is compared with its own randomization.
+
+**Why BCa intervals.** The leading eigenvalue of a sample correlation matrix is biased upwards, and resampling
+networks with replacement duplicates rows, which adds further spurious correlation. Plain percentile intervals are
+therefore shifted upwards. The BCa interval corrects for both the bias and the skew of the bootstrap distribution.
+
+## Software {#sec-software}
+
+Python 3.12 with NumPy, SciPy, pandas, NetworkX and Matplotlib (versions pinned in `environment.yml`). The
+interactive illustrations use Observable JS in Quarto; the models in the browser follow the same equations
+(`website/js/netmodels.js`).

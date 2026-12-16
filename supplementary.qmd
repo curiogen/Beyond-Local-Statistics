@@ -1,0 +1,52 @@
+---
+title: "Supplementary information"
+---
+
+## S1 · Generator checks {#sec-s-generators}
+
+{{< include _generated/generators.md >}}
+
+![**Generators, spectra and network size.** **a**, Realized mean degree (mean ± s.d. over the ensemble) of every
+synthetic configuration; black ticks mark the target $k$. **b**, Eigenvalue spectra of all hyperbolic (left) and
+Waxman (right) configurations; the thick line is the reference, the dashed line the 95th percentile of the
+shuffled control. **c**, Leading-mode share $\lambda_1/p$ as a function of network size $N$ for each model and its
+randomized versions (95 % BCa intervals). **d**, Cumulative explained variance of the three real networks (orange) and
+their Erdős–Rényi (light grey) and degree-preserving (dark grey) versions.](figures/figure_S1.png){#fig-s1 fig-alt="Panel a: dot plot of realized versus target mean degree for every synthetic configuration, all dots on their targets. Panel b: eigenvalue spectra for all hyperbolic and Waxman configurations on a log scale. Panel c: leading-mode share versus network size for hyperbolic, Waxman and their randomized versions. Panel d: cumulative variance curves for the three real networks and their randomized versions."}
+
+## S2 · Correlation matrices {#sec-s-correlations}
+
+![**Correlation matrices of eight ensembles**, all with observables in the order of the hyperbolic leading mode
+(as in Figure 3d of the article). Red: positive correlation; blue: negative.](figures/figure_S2.png){#fig-s2 fig-alt="Eight correlation heatmaps: hyperbolic, Waxman, Erdős–Rényi and degree-preserving references, the three empirical networks, and the hyperbolic model at N = 1000."}
+
+## S3 · Spectral summary of every ensemble {#sec-s-summary}
+
+::: {.tbl-wrap}
+{{< include _generated/spectral_summary.md >}}
+:::
+
+Ensemble names: `hyperbolic_*` and `waxman_*` are synthetic configurations (`ref` = reference; other suffixes
+name the parameter that was changed); `empirical_*` are subsamples of real networks; the prefixes `er_` and `dp_`
+denote the Erdős–Rényi and degree-preserving versions of the ensemble that follows.
+
+## S4 · Near-duplicate observables {#sec-s-redundancy}
+
+{{< include _generated/redundancy.md >}}
+
+## S5 · Stability of the leading mode {#sec-s-stability}
+
+{{< include _generated/stability.md >}}
+
+## S6 · Overlap of empirical subsamples {#sec-s-overlap}
+
+{{< include _generated/overlap.md >}}
+
+Because breadth-first samples of the same network share nodes and edges, the 200 subsamples of each network are
+correlated draws. This makes the bootstrap intervals for the empirical ensembles too narrow by an amount we
+cannot estimate from the data alone; the comparison with randomized versions of the same subsamples is not
+affected, because each randomized network inherits the overlap of the subsample it came from.
+
+## S7 · Source data and figure manifest {#sec-s-manifest}
+
+Every panel's plotted numbers are in `figures/source_data/<panel>.csv`; the mapping from figures to panels,
+source data and code is in
+[`figures/FIGURES.md`](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/blob/main/figures/FIGURES.md).

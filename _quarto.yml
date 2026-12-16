@@ -1,0 +1,78 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - methods.qmd
+    - supplementary.qmd
+    - reproducibility.qmd
+    - about.qmd
+  resources:
+    - figures/**
+    - data/**
+    - js/**
+    - assets/**
+
+website:
+  title: "Beyond Local Statistics"
+  site-url: ""                 # set when the site is published
+  repo-url: https://github.com/curiogen/Signatures-Induced-by-Network-Geometry
+  page-navigation: true
+  back-to-top-navigation: true
+  bread-crumbs: false
+  navbar:
+    background: light
+    logo: assets/curiogen_logo.png
+    logo-alt: "CurioGen Lab logo"
+    title: "Network Geometry"
+    left:
+      - text: Article
+        href: index.qmd
+      - text: Methods
+        href: methods.qmd
+      - text: Supplementary
+        href: supplementary.qmd
+      - text: Reproducibility
+        href: reproducibility.qmd
+      - text: About
+        href: about.qmd
+    right:
+      - icon: github
+        href: https://github.com/curiogen/Signatures-Induced-by-Network-Geometry
+        aria-label: "Source code on GitHub"
+  page-footer:
+    left: "CurioGen Lab · Version 1.0.0 (draft for review)"
+    right: "Built with [Quarto](https://quarto.org)"
+
+bibliography: references.bib
+link-citations: true
+crossref:
+  fig-title: Figure
+  tbl-title: Table
+  eq-prefix: Eq.
+
+format:
+  html:
+    theme:
+      light: [cosmo, styles.scss]
+    toc: true
+    toc-depth: 2
+    toc-location: right
+    toc-title: "Contents"
+    number-sections: false
+    html-math-method: katex
+    code-fold: true
+    code-summary: "Show code"
+    fig-align: center
+    fig-responsive: true
+    lightbox: true
+    anchor-sections: true
+    smooth-scroll: true
+    citations-hover: true
+    footnotes-hover: true
+    reference-location: margin
+    citation-location: document
+    grid:
+      body-width: 760px
+      sidebar-width: 220px
+      margin-width: 260px

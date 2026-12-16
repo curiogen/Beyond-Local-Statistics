@@ -1,0 +1,81 @@
+::: {.interactive-figure #ill-models}
+
+::: {.ill-label}
+Interactive illustration · simulated in your browser · not study data
+:::
+
+```{ojs}
+//| echo: false
+import { hyperbolic, waxman, erdosRenyi, degreePreserving, stats } from "./js/netmodels.js"
+
+viewof mx = Inputs.form({
+  N: Inputs.range([30, 200], { value: 100, step: 10, label: "nodes N" }),
+  k: Inputs.range([2, 10], { value: 6, step: 1, label: "mean degree k" }),
+  T: Inputs.range([0.1, 0.9], { value: 0.5, step: 0.1, label: "temperature T" }),
+  gamma: Inputs.range([2.1, 3.5], { value: 2.5, step: 0.1, label: "exponent γ" }),
+  alpha: Inputs.range([0.15, 0.5], { value: 0.2, step: 0.05, label: "Waxman scale α" })
+})
+viewof mxSeed = Inputs.button("New realization", { value: 1, reduce: (v) => v + 1 })
+```
+
+```{ojs}
+//| echo: false
+mxHyp = hyperbolic({ N: mx.N, T: mx.T, k: mx.k, gamma: mx.gamma, seed: 100 + mxSeed })
+mxWax = waxman({ N: mx.N, k: mx.k, alpha: mx.alpha, seed: 200 + mxSeed })
+mxER = erdosRenyi(mx.N, mxHyp.edges.length, 300 + mxSeed)
+mxDP = degreePreserving(mx.N, mxHyp.edges, 400 + mxSeed)
+mxRmax = Math.max(...mxHyp.r)
+mxDisk = mxHyp.r.map((r, i) => [r / mxRmax * Math.cos(mxHyp.theta[i]), r / mxRmax * Math.sin(mxHyp.theta[i])])
+mxPanels = [
+  { name: "Hyperbolic", g: mxHyp, pos: mxDisk, color: "#4459c9", disk: true,
+    note: "Nodes in the hyperbolic disk; links favour nearby nodes" },
+  { name: "Waxman", g: mxWax, pos: mxWax.xy.map(([x, y]) => [2 * x - 1, 2 * y - 1]), color: "#b5338a", disk: false,
+    note: "Points in a square; links decay with Euclidean distance" },
+  { name: "Erdős–Rényi", g: mxER, pos: mxDisk, color: "#7d838c", disk: true,
+    note: "Same nodes and number of links, placed at random" },
+  { name: "Degree-preserving", g: mxDP, pos: mxDisk, color: "#4a4f57", disk: true,
+    note: "Same degrees as the hyperbolic graph, links rewired" }
+]
+```
+
+```{ojs}
+//| echo: false
+html`<div class="model-grid">${mxPanels.map((p) => {
+  const s = stats(p.g);
+  const deg = s.degree, dmax = Math.max(1, ...deg);
+  const links = p.g.edges.map(([a, b]) => ({ x1: p.pos[a][0], y1: p.pos[a][1], x2: p.pos[b][0], y2: p.pos[b][1] }));
+  const nodes = p.pos.map(([x, y], i) => ({ x, y, d: deg[i], i }));
+  const plot = Plot.plot({
+    width: 230, height: 230, margin: 6, aspectRatio: 1,
+    x: { domain: [-1.05, 1.05], axis: null }, y: { domain: [-1.05, 1.05], axis: null },
+    marks: [
+      p.disk ? Plot.dot([[0, 0]], { r: 104, stroke: "#d9dce1", strokeWidth: 0.8 }) : Plot.frame({ stroke: "#d9dce1" }),
+      Plot.link(links, { x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke: p.color, strokeOpacity: 0.28, strokeWidth: 0.7 }),
+      Plot.dot(nodes, { x: "x", y: "y", r: (d) => 1.6 + 3.2 * Math.sqrt(d.d / dmax), fill: (d) => d.d === 0 ? "white" : p.color,
+                        stroke: p.color, strokeWidth: 0.7, tip: true,
+                        title: (d) => `node ${d.i + 1}\ndegree ${d.d}` })
+    ]
+  });
+  return html`<figure class="model-card">
+    <div class="model-name" style="border-color:${p.color}">${p.name}</div>
+    ${plot}
+    <div class="model-note">${p.note}</div>
+    <table class="model-stats">
+      <tr><td>mean degree</td><td>${s.meanDegree.toFixed(2)}</td></tr>
+      <tr><td>largest degree</td><td>${s.maxDegree}</td></tr>
+      <tr><td>transitivity</td><td>${s.transitivity.toFixed(3)}</td></tr>
+      <tr><td>in largest component</td><td>${(100 * s.lccFraction).toFixed(0)} %</td></tr>
+    </table></figure>`;
+})}</div>`
+```
+
+::: {.ill-caption}
+**What makes a network geometric?** One realization of each model with the same number of nodes and the same mean degree. The
+hyperbolic graph and its two randomized versions are drawn at the same node positions, so the effect of rewiring is
+visible: the Erdős–Rényi graph keeps only the number of links, the degree-preserving graph keeps every node's degree,
+and both lose the preference for short links. *Controlled* by the parameters: the number of nodes and the expected mean
+degree (and, for the hyperbolic model, the degree heterogeneity through γ). *Emergent*: clustering, the largest degree
+and how much of the network is connected. Node size grows with degree; open circles are isolated nodes. The browser
+uses the same equations as the analysis code but its own random-number generator.
+:::
+:::

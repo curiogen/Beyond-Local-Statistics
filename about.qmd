@@ -1,0 +1,63 @@
+---
+title: "About this work"
+---
+
+## Authors {#sec-authors}
+
+**Aaryan Singh** and **Arvind Iyer**
+
+This research was carried out within the CurioGen Lab research mentorship programme.
+
+::: {.callout-note appearance="minimal"}
+Author list, order and affiliations are proposed and await the authors' confirmation before release.
+:::
+
+## Author contributions {#sec-credit}
+
+Author contributions (CRediT; proposed, pending the authors' approval). **Aaryan Singh:** conceptualization,
+methodology, software, formal analysis, investigation, data curation, visualization, writing – original draft,
+writing – review and editing. **Arvind Iyer:** conceptualization, methodology, validation, supervision, writing –
+review and editing.
+
+## Acknowledgements {#sec-ack}
+
+We thank the maintainers of the Stanford Large Network Dataset Collection for making the empirical networks
+available.
+
+AI-assisted tools were used to support code review, computational validation, documentation, language editing and
+the preparation of scientific visualizations. The authors reviewed the methodology, results and interpretations and
+take responsibility for the final work.
+
+## Versions and corrections {#sec-versions}
+
+**Version 1.0.0** (this version) replaces the exploratory analysis first published in the repository in
+January 2026. That analysis used a hyperbolic generator in which the radial coordinates grew linearly rather than
+logarithmically with birth time and the target mean degree was not used; as a result most nodes were isolated and
+several parameter variations produced identical models. Version 1.0.0 corrects the generator, uses one set of
+observable definitions for all networks, adds Euclidean and randomized controls, and adds the statistical checks
+described in the [Methods](methods.qmd#sec-validation). The conclusions in the article rest only on the
+corrected analysis. The earlier code remains available in the repository history; the
+[release notes](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/blob/main/docs/CHANGES.md)
+list every methodological change.
+
+## How to cite {#sec-cite}
+
+::: {.callout-important appearance="minimal"}
+Version 1.0.0 has not yet been released. A DOI will be added here once the release is archived.
+:::
+
+```bibtex
+@misc{Singh2026NetworkGeometry,
+  author = {Singh, Aaryan and Iyer, Arvind},
+  title  = {Beyond Local Statistics: Can Collective Network Signatures Reveal Underlying Geometry?},
+  year   = {2026},
+  note   = {Version 1.0.0},
+  url    = {https://github.com/curiogen/Signatures-Induced-by-Network-Geometry}
+}
+```
+
+Please also cite the data sources listed in the [Methods](methods.qmd#sec-data).
+
+## Licence {#sec-licence}
+
+To be decided before release.

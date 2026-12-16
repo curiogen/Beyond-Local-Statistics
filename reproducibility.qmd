@@ -1,0 +1,79 @@
+---
+title: "Reproducibility"
+subtitle: "From raw data to every number and figure"
+---
+
+Every number, table and figure in this work comes from code in the
+[repository](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry) and can be regenerated with
+the commands below. The website itself only reads saved results; rendering it recomputes nothing.
+
+## Set up
+
+```bash
+git clone https://github.com/curiogen/Signatures-Induced-by-Network-Geometry.git
+cd Signatures-Induced-by-Network-Geometry
+mamba env create -f environment.yml      # or: conda env create -f environment.yml
+mamba activate netgeom
+python -m pytest -q tests                # checks of models, observables and spectral code
+```
+
+Quarto (version 1.6 or later) is needed only to build the website and the PDF.
+
+## Run the analysis
+
+| Step | Command | What it does | Time* |
+|---|---|---|---|
+| 0 | `bash scripts/00_download_data.sh` | download the three SNAP networks into `data/raw/` and verify checksums | < 1 min |
+| 1 | `python scripts/01_generate_networks.py` | synthetic ensembles, empirical subsamples, randomized controls | ~ 20 min |
+| 2 | `python scripts/02_compute_observables.py` | the 15 observables of every network | ~ 10 min |
+| 3 | `python scripts/03_spectral_analysis.py` | correlation matrices, spectra, bootstrap intervals, shuffled controls | ~ 5 min |
+| 4 | `python scripts/04_validation.py` | ensemble size, stability, redundancy, model comparison, subsample overlap | ~ 5 min |
+| 5 | `python scripts/05_checksums.py` | checksums of all results | seconds |
+| — | `python figures/scripts/make_individual.py` | every figure panel on its own, plus its source data | < 1 min |
+| — | `python figures/assembly/assemble_figures.py` | the assembled multi-panel figures | < 1 min |
+| — | `python website/build_web_data.py` | tables and data files read by the website | seconds |
+| — | `cd website && quarto render` | the website and the PDF | ~ 1 min |
+
+: Pipeline steps. *On a 10-core laptop. `./run_all.sh` runs everything in order; `./run_all.sh figures` starts from the saved results. {#tbl-steps}
+
+Steps 1 and 2 use all processor cores. Any step can be limited to some ensembles by naming them, for example
+`python scripts/02_compute_observables.py hyperbolic_ref waxman_ref`.
+
+## What is saved where
+
+| Folder | Content | In git? |
+|---|---|---|
+| `config/experiment.yaml` | every parameter of the study | yes |
+| `results/networks/` | generated networks (`.npz`) and a log of realized parameters | log only (networks are regenerated in step 1) |
+| `results/observables/` | one table per ensemble: networks × observables | yes |
+| `results/spectra/` | spectral summaries, eigenvalues, eigenvectors, correlation matrices | yes |
+| `results/validation/` | outputs of step 4 | yes |
+| `figures/source_data/` | the exact numbers plotted in each panel | yes |
+| `figures/individual/`, `figures/panels/` | single panels and assembled figures (SVG, PDF, PNG) | yes |
+| `data/manifests/` | checksums of raw data and of all results | yes |
+
+: Repository layout. {#tbl-layout}
+
+## Randomness and determinism
+
+All random numbers derive from the master seed in `config/experiment.yaml` (see
+[Methods](methods.qmd#sec-seeds)). Running the full pipeline twice on the same machine gives byte-identical
+result files; compare `data/manifests/results_checksums.tsv` before and after a rerun to check. Different
+versions of NumPy or NetworkX may change random streams or algorithm details, which changes individual networks
+but should not change the conclusions beyond the sampling uncertainty reported.
+
+## Interactive illustrations
+
+The illustrations marked *simulated in your browser* in the article (the model gallery, the hyperbolic disk and the correlation demonstration) run small versions of the models in
+JavaScript (`website/js/netmodels.js`), with the same equations as the analysis code. They are teaching aids;
+no result in the article depends on them. The interactive result explorer reads the files in
+`website/data/`, which are copies of `results/spectra/`.
+
+## Known limitations of the computation
+
+- Path lengths, community detection and the four-point δ use sampling; their values carry a small Monte Carlo
+  error, identical across reruns because the seeds are fixed.
+- The degree-preserving randomization uses ten swaps per edge. The number of networks for which NetworkX could
+  not complete all requested swaps is recorded in `results/networks/generation_log.csv` (column
+  `incomplete_swaps`); it was {{< var incomplete_swaps >}} in this version.
+- Empirical subsamples of the same network overlap and are not independent ([Supplementary S6](supplementary.qmd#sec-s-overlap)).

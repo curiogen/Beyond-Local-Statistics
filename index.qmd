@@ -1,0 +1,449 @@
+---
+title: "Beyond Local Statistics: Can Collective Network Signatures Reveal Underlying Geometry?"
+author:
+  - name: Aaryan Singh
+  - name: Arvind Iyer
+date: last-modified
+date-format: "D MMMM YYYY"
+abstract: |
+  Geometric models of complex networks explain scale-free degrees, clustering and navigability through a hidden
+  metric space, but they are usually validated one statistic at a time. We ask whether collective signatures,
+  the patterns in which many structural observables vary together across an ensemble of networks, distinguish
+  geometric from non-geometric generating mechanisms. Each network becomes a point in a space of {{< var p >}}
+  observables, and we analyse the correlation matrix of these observables and its eigenvalue spectrum. The
+  observables vary together in every ensemble: the leading mode carries {{< var hyperbolic_range >}} of the variance
+  in hyperbolic (popularity–similarity) ensembles and {{< var waxman_range >}} in Euclidean (Waxman) ensembles,
+  against {{< var shuffle_q95 >}} for independent observables. This spectral concentration is not specific to
+  geometry: Erdős–Rényi and degree-preserving randomizations of the same networks are as concentrated or more
+  ({{< var synthetic_null_range >}}), and so are randomizations of three real networks. The correlation matrix
+  itself carries information that its spectrum does not. The tested hyperbolic model has a correlation pattern that
+  differs from those of its randomized versions well beyond sampling noise; the Waxman model, at the distance scales
+  studied, barely differs from its own. The difference is therefore specific to the hyperbolic model tested rather
+  than a demonstrated property of geometry. Apparent dimensionality also depends on the number of realizations and
+  on redundant observables, and the real networks have collective signatures that neither model reproduces.
+  Collective signatures are a useful diagnostic of generating mechanisms only when read against matched controls.
+format:
+  html:
+    toc: true
+  typst:
+    toc: false
+    papersize: a4
+    margin: {x: 2.2cm, y: 2.4cm}
+    fontsize: 10pt
+    columns: 1
+    keep-typ: false
+---
+
+::: {.content-visible when-format="html"}
+::: {.version-note}
+Version 1.0.0 · draft for review · [Download PDF](index.pdf) · [Code and data](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry) · DOI to be assigned on release
+:::
+:::
+
+## The puzzle: are network observables independent? {#sec-puzzle}
+
+Geometric models provide a powerful framework for explaining the emergence of structural regularities in
+real-world networks. In particular, hyperbolic random graph models reproduce scale-free degree distributions,
+strong clustering and efficient navigability through an underlying latent geometry [@Krioukov2010; @Boguna2009].
+The popularity–similarity optimization (PSO) model extends this picture to growing networks, in which new nodes
+connect to nodes that are either popular or similar to them [@Papadopoulos2012].
+
+Most validations of such models focus on matching local or low-order statistics, such as the degree
+distribution and the clustering coefficient. But a network can be described by dozens of observables: degree
+statistics, clustering, communities, path lengths, spectral and curvature-like measures [@Costa2007]. Many of them
+are not independent. Studies of many metrics across collections of real networks and graph models found strong,
+structured correlations between them [@JamakovicUhlig2008; @BounovaDeWeck2012], and these dependencies differ
+markedly between network models, so that a relation inferred from one ensemble need not hold in another
+[@Cardanobile2012]. Correlation and principal-component analysis of network observables is therefore an established
+tool, and we do not propose a new one. We use it to ask a narrower question.
+
+A related line of work asks how much of a real network's structure follows from a few fixed properties plus
+randomness. Many local and global properties of real networks are closely reproduced by random graphs that keep
+only their degree distribution, degree correlations and clustering [@Orsini2015]. Any signature attributed to
+geometry must therefore survive comparison with randomized networks that keep such properties fixed. This raises a
+question that a one-statistic-at-a-time comparison cannot answer:
+
+> If we describe a network with many observables, how many *independent* descriptions are we really giving? And
+> do the collective patterns in which those observables vary distinguish a geometric generating mechanism from
+> non-geometric ones, in models and in real networks?
+
+The distinction is not cosmetic. If a generative mechanism leaves no trace on how observables vary together,
+then fitting it to a handful of statistics says little about whether the mechanism is right.
+
+## From individual networks to ensembles {#sec-ensembles}
+
+We approach this problem by shifting the unit of analysis from individual networks to network *ensembles*: many
+realizations of the same generative process, or many subsamples of the same real network. Each realization is
+represented as a point in a space of structural observables, and the ensemble becomes a cloud of points. The
+shape of that cloud is the object of study (@fig-workflow).
+
+![**From networks to collective modes.** **a**, Three realizations of the hyperbolic model with identical
+parameters (nodes drawn at their hyperbolic coordinates; size grows with degree). **b**, Each realization is
+described by {{< var p >}} observables; rows are realizations, and colours show standardized values (red above the
+ensemble mean, blue below). **c**, The correlation matrix records how pairs of observables co-vary across the
+ensemble. **d**, Its eigenvalue spectrum; the dashed line shows what independent observables would give
+(95th percentile after shuffling each column).](figures/figure_1.png){#fig-workflow fig-alt="Four panels left to right: three small hyperbolic networks drawn in disks; a heatmap of 24 realizations by observables; a correlation heatmap; a bar chart of eigenvalues decreasing from about 3.5, with a dashed line marking the independence level near 1.5 falling to 0.7."}
+
+Traditional spectral graph theory studies the eigenvalues of a single network's adjacency or Laplacian matrix
+[@Chung1997]. Here the matrix is different: it describes the observables, not the nodes, and it is computed
+*across* realizations. A single network cannot tell us whether its clustering and its degree heterogeneity are
+linked; an ensemble can.
+
+## Looking for collective patterns {#sec-spectra}
+
+Before writing any equation, it helps to picture the two extremes. If every observable fluctuated independently,
+the cloud of points would be round: no direction would be special, and every eigenvalue of the correlation
+matrix would be close to 1. If all observables were driven by a single hidden quantity, the cloud would be a
+thin needle: one direction would carry almost all the variance. Real ensembles lie in between, and the spectrum
+tells us where.
+
+For an ensemble of $M$ networks, each described by an observable vector $\Phi(G) \in \mathbb{R}^p$, we stack
+the vectors into a matrix $X \in \mathbb{R}^{M\times p}$, standardize each column,
+$z_{ma} = (X_{ma} - \bar X_a)/s_a$, and compute the Pearson correlation matrix
+
+$$
+C_{ab} = \frac{1}{M-1}\sum_{m=1}^{M} z_{ma} z_{mb}.
+$$ {#eq-corr}
+
+The matrix $C$ encodes how structural quantities co-vary at the ensemble level. Its eigendecomposition,
+
+$$
+C v_k = \lambda_k v_k, \qquad \lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_p,
+$$ {#eq-eig}
+
+splits this co-variation into orthogonal *collective modes*. Because $\operatorname{tr} C = p$, the share
+$\lambda_k/p$ is the fraction of variance carried by mode $k$; the leading-mode share $\lambda_1/p$ and the
+cumulative share of the first few modes measure the effective dimensionality of the ensemble. The components of
+the leading eigenvector $v_1$ show which observables drive the dominant mode.
+
+Two cautions follow directly from @eq-corr; the simulation below illustrates both.
+
+::: {.content-visible when-format="html"}
+{{< include _includes/dimensionality_demo.qmd >}}
+:::
+
+::: {.content-visible when-format="typst"}
+![**Correlation blocks shape the spectrum (simulated illustration, not study data).** Twelve Gaussian
+observables, some driven by shared hidden factors, measured on few ($M = 20$, grey) or many ($M = 1000$, blue)
+realizations. Each block of correlated observables produces one large eigenvalue. With few realizations even
+independent observables give a leading eigenvalue well above 1, and a block of near-copies of one quantity
+produces a dominant mode without any new mechanism. An interactive version is in the web
+article.](figures/figure_concept_dimensionality.png){#fig-concept}
+:::
+
+First, finite sampling alone produces concentration: with $M$ realizations of $p$ independent observables the
+largest eigenvalue fluctuates up to roughly $(1 + \sqrt{p/(M-1)})^2$ [@MarchenkoPastur1967], so small ensembles
+always look more low-dimensional than they are. Second, redundancy produces concentration: several measurements
+of nearly the same quantity form a block that the spectrum reports as a strong collective mode. Neither says
+anything about the generative mechanism. We therefore compare every ensemble with a shuffled control, in which
+each observable is permuted independently across realizations, and we test how the results change with $M$ and
+with the removal of near-duplicate observables.
+
+**What the spectrum leaves out.** The eigenvalues summarize how strongly observables are coupled, not *which*
+observables are coupled. Relabelling the observables, so that different quantities form the correlated groups,
+changes the organization of the ensemble but leaves every eigenvalue unchanged. Two ensembles with identical
+spectra can therefore describe entirely different collective behaviour.
+
+::: {.content-visible when-format="html"}
+{{< include _includes/same_spectrum.qmd >}}
+:::
+
+::: {.content-visible when-format="typst"}
+![**Identical spectra, different organization (constructed matrices, not study data).** Both correlation matrices
+contain a block of three observables with correlation 0.8 and a block of three with correlation 0.5; only the
+membership of the blocks differs. The eigenvalue spectra are identical. An interactive version is in the web
+article.](figures/figure_concept_spectrum.png){#fig-same-spectrum}
+:::
+
+To compare the organization of two ensembles we therefore also compare their correlation matrices directly. For
+two correlation matrices $C$ and $C'$ over the same $p$ observables we use the root-mean-square difference of
+their off-diagonal entries,
+
+$$
+D(C, C') = \Bigl[\tfrac{2}{p(p-1)} \textstyle\sum_{a<b} \bigl(C_{ab} - C'_{ab}\bigr)^2\Bigr]^{1/2}.
+$$ {#eq-dist}
+
+The diagonal is excluded because it always equals 1, and the sum is divided by the number of observable pairs, so
+$D$ is measured in units of a correlation coefficient and does not grow with $p$. It ranges from 0 (identical
+matrices) to 2 (every correlation reversed from $+1$ to $-1$); $D = 0.1$ means that a typical pair of observables
+differs by about 0.1 in its correlation. Unlike the spectrum, $D$ changes when different observables are grouped.
+Because every correlation estimated from $M$ realizations carries sampling noise of order $1/\sqrt{M}$, two
+independent ensembles of the *same* model already differ, by roughly $\sqrt{2/M} \approx 0.1$ for $M = 200$. We
+therefore never interpret $D$ on its own: each comparison between two models is set against the distribution of $D$
+between two independent ensembles of one model, with the same $M$, obtained by resampling
+([Methods](methods.qmd#sec-validation)). We complement $D$ with $|\cos(v_1, v_1')|$, the agreement between the
+leading eigenvectors, which ignores their arbitrary sign.
+
+## What makes a network geometric? {#sec-models}
+
+We compare four kinds of ensembles with the same number of nodes and the same expected mean degree
+(@fig-models; full definitions in the [Methods](methods.qmd)).
+
+- **Hyperbolic.** Nodes sit in the hyperbolic disk. A node's radius encodes its popularity (older nodes are closer
+  to the centre) and its angle encodes similarity. Pairs are linked with a probability that decays with
+  hyperbolic distance, with a temperature $T$ setting how sharp the decay is and an exponent $\gamma$ setting the
+  degree heterogeneity [@Krioukov2010; @Papadopoulos2012].
+- **Euclidean (Waxman).** Nodes are scattered uniformly in a square and linked with a probability that decays
+  exponentially with Euclidean distance [@Waxman1988].
+- **Erdős–Rényi.** For every hyperbolic network, a uniformly random graph with the same number of nodes and links
+  [@ErdosRenyi1959].
+- **Degree-preserving.** For every hyperbolic network, the same graph with its links rewired by repeated
+  double-edge swaps: every node keeps its degree, but any geometric locality is destroyed [@MaslovSneppen2002].
+
+The last two are not geometric. They are the controls: whatever the hyperbolic ensemble shares with them cannot
+be attributed to geometry. We implemented all four generators in a short Python module that shares its
+observables and seeds with the rest of the analysis; an independent, general-purpose generator for hyperbolic
+random graphs is also available [@Aldecoa2015].
+
+::: {.content-visible when-format="html"}
+{{< include _includes/models_explorer.qmd >}}
+:::
+
+::: {.content-visible when-format="html"}
+{{< include _includes/hyperbolic_explainer.qmd >}}
+:::
+
+![**Four models with the same size and mean degree.** **a**, One reference network of each model (N = 100,
+mean degree 6). The Erdős–Rényi and degree-preserving networks are randomized versions of the hyperbolic one and
+are drawn at its node positions. **b**, Four statistics of individual networks across 200 realizations of each
+model (dots; black lines: median and interquartile range). Geometry raises clustering and lowers the four-point δ
+(more tree-like distances) beyond what the degree sequence alone produces; the Waxman model at this distance
+scale is barely more clustered than an Erdős–Rényi graph.](figures/figure_2.png){#fig-models fig-alt="Panel a: four network drawings, hyperbolic in a disk, Waxman in a square, Erdős–Rényi and degree-preserving drawn on the hyperbolic node positions with long random links. Panel b: four strip plots comparing transitivity, degree coefficient of variation, path length and four-point delta across the four models."}
+
+At the reference point (N = 100, mean degree 6, $T = 0.5$, $\gamma = 2.5$) the hyperbolic networks have a median
+transitivity of {{< var trans_hyp >}}, against {{< var trans_dp >}} after degree-preserving rewiring and
+{{< var trans_er >}} for Erdős–Rényi graphs; their four-point δ is the lowest of the four models
+({{< var delta_hyp >}}). These are the familiar local fingerprints of hyperbolic geometry. The question is
+whether a collective fingerprint exists as well.
+
+## Does geometry constrain collective variability? {#sec-synthetic}
+
+For each model we generated {{< var M >}} networks at a reference point and at one-at-a-time variations of each
+parameter: the network size $N$, the mean degree $k$, the temperature $T$ and the exponent $\gamma$ for the
+hyperbolic model, and the distance scale $\alpha$ for the Waxman model.
+
+**The observables are strongly coupled.** In every synthetic ensemble the leading mode carries far more variance
+than independent observables would allow (@fig-synthetic a–b). For the hyperbolic reference,
+$\lambda_1/p =$ {{< var hyp >}} (95 % interval {{< var hyp_ci >}}); for the Waxman reference,
+{{< var wax >}} ({{< var wax_ci >}}); the shuffled control stays below {{< var shuffle_q95 >}}. About five modes
+are needed to reach 80 % of the variance, and the participation ratio, an effective number of modes, is about
+{{< var hyp_pr >}} of {{< var p >}}. The ensembles are low-dimensional in a moderate sense: far from round, far
+from a needle.
+
+**Concentration changes little with the parameters.** Across all hyperbolic variations, $\lambda_1/p$ stays
+between {{< var hyperbolic_range >}}; across the Waxman variations, between {{< var waxman_range >}}
+(@fig-synthetic b).
+
+**The leading mode is a density–distance axis.** In both models $v_1$ contrasts the mean degree, the core number
+and the largest hub with the path length, the effective diameter and the four-point δ (@fig-synthetic c):
+realizations that happen to have more links and stronger hubs have shorter paths. The two leading modes are
+similar ($|\cos| =$ {{< var c_hyp_wax >}}); they differ mainly in degree assortativity and the degree–clustering
+correlation, which load on the hyperbolic mode but not on the Waxman one.
+
+![**Collective structure of synthetic ensembles.** **a**, Eigenvalue spectra of the hyperbolic and Waxman
+reference ensembles (M = {{< var M >}}); dashed: 95th percentile of the shuffled control. **b**, Leading-mode
+share for every configuration with 95 % BCa bootstrap intervals; open symbols: references; grey ticks: shuffled
+control. **c**, Loadings of the leading eigenvector (the sign of an eigenvector is arbitrary; the Waxman sign is aligned to the hyperbolic one).
+**d**, Correlation matrix of the hyperbolic reference, observables ordered by their loading on
+$v_1$.](figures/figure_3.png){#fig-synthetic fig-alt="Panel a: eigenvalue spectra on a log scale for hyperbolic and Waxman, both well above the shuffled level for the first three modes. Panel b: dot plot of leading-mode share with intervals for each parameter setting, all between about 0.25 and 0.37, far above the shuffled level of 0.12. Panel c: bar chart of signed loadings. Panel d: correlation heatmap."}
+
+Is this structure a reliable property of the models, or partly an artefact of how it is measured? @fig-reliability
+tests three possible artefacts.
+
+**Small ensembles inflate concentration.** Drawing subsets of size $M$ from 1000 hyperbolic networks, the median
+$\lambda_1/p$ falls from {{< var hyp_M10 >}} at $M = 10$ and {{< var hyp_M30 >}} at $M = 30$ to
+{{< var hyp_M200 >}} at $M = 200$ and {{< var hyp_M500 >}} at $M = 500$ (@fig-reliability a). At $M = 30$, a
+typical ensemble size in exploratory work, concentration is overestimated by about
+{{< var hyp_inflation_M30 >}} %. The leading eigenvector is even more fragile: at $M = 30$ one subset in twenty
+gives a $v_1$ with $|\cos| \le$ {{< var hyp_cos_M30_q05 >}} to the large-ensemble mode, against
+{{< var hyp_cos_M200_q05 >}} at $M = 200$ (@fig-reliability b).
+
+**Does the leading mode move with the parameters?** To answer this, a parameter variation must be compared not
+with perfect agreement but with the agreement between two independent ensembles at *identical* parameters. For
+the hyperbolic model, two such ensembles have a median $|\cos(v_1, v_1')|$ of {{< var hyperbolic_base_median >}},
+and 95 % of pairs exceed {{< var hyperbolic_base_q05 >}}. Of the
+{{< var hyperbolic_n_var >}} variations, {{< var hyperbolic_n_clear >}} fall clearly below this baseline and
+{{< var hyperbolic_n_marginal >}} marginally (@fig-reliability c). We count a shift as clear
+when fewer than 1 % of same-parameter pairs agree less well, and as marginal between 1 % and 5 %. Clear shifts
+occur for {{< var hyperbolic_clear >}} (value; share of same-parameter pairs below it). The shift for
+{{< var hyperbolic_marginal >}} is marginal. The hyperbolic leading mode therefore changes with the temperature and
+the network size; whether it also changes with the degree exponent is inconclusive at this ensemble size. The
+Waxman leading mode is stable across the parameters tested; the only variation below its baseline
+(5th percentile {{< var waxman_base_q05_3 >}}) is {{< var waxman_marginal >}}, a marginal and inconclusive shift.
+
+**Near-duplicate observables.** Grouping observables linked by $|r| > 0.9$ and keeping one per group changes
+$\lambda_1/p$ only slightly in the synthetic ensembles (hyperbolic: {{< var red_hyp_l1 >}} with
+{{< var red_hyp_p >}} observables), so their concentration is not an artefact of redundancy
+(@fig-reliability d). As we will see, this is not true for every real network.
+
+![**How reliable is the collective structure?** **a**, Leading-mode share against the number of realizations
+(median and interquartile range of 200 random subsets of 1000 networks) for the hyperbolic and Waxman references
+and the two randomizations of the hyperbolic networks; dashed: shuffled control. **b**, Similarity between the
+leading eigenvector of a subset and that of all 1000 networks (solid: median; dotted: 5th percentile).
+**c**, Similarity of each parameter variation's leading mode to the reference (dots), against the similarity
+between two independent ensembles at identical parameters (grey; dashed line: 5th percentile). Labelled
+variations fall below that baseline (see text for which shifts are marginal). **d**, Leading-mode share before and after keeping one observable per group
+of near-duplicates ($|r| > 0.9$); numbers give the remaining observables.](figures/figure_4.png){#fig-reliability fig-alt="Panel a: leading-mode share decreasing with ensemble size and levelling off above 200. Panel b: eigenvector similarity rising towards 1 with ensemble size. Panel c: violin plots of same-parameter similarity with dots for parameter variations; several hyperbolic variations fall below the baseline. Panel d: slope chart of leading-mode share before and after removing near-duplicate observables."}
+
+## Is the signature unique to geometry? {#sec-controls}
+
+The decisive comparison is with ensembles that share the size, density or degrees of the geometric networks but
+have no geometry at all. @fig-mechanisms shows the result.
+
+**Concentration is not a geometric signature.** Randomizing the hyperbolic networks does not reduce their
+concentration; it increases it: {{< var er_hyp >}} for the Erdős–Rényi versions and {{< var dp_hyp >}} for the
+degree-preserving versions, against {{< var hyp >}}. In {{< var n_null_ge >}} of {{< var n_config >}}
+hyperbolic and Waxman configurations at least one randomized version is as concentrated as the geometric
+ensemble or more (@fig-mechanisms a). A strongly coupled set of observables is the generic
+state of a random graph ensemble, because fluctuations of a single quantity, the number of links or the size of
+the largest hubs, propagate to almost every other observable.
+
+**The correlation structure carries more information.** The leading-mode share is one number; the correlation
+matrix has $p(p-1)/2$. Two independent hyperbolic ensembles differ by $D =$ {{< var d_hyp_self >}} (@eq-dist; mean
+of {{< var n_pairs >}} resampled pairs), while the hyperbolic ensemble differs from its Erdős–Rényi version by
+{{< var d_hyp_er >}} and from its degree-preserving version by {{< var d_hyp_dp >}} (@fig-mechanisms b). The
+separation is complete: {{< var hyp_separation >}}. The leading mode also points elsewhere
+($|\cos| =$ {{< var c_hyp_er >}} and {{< var c_hyp_dp >}}, against {{< var c_hyp_self >}} between two hyperbolic
+ensembles; @fig-mechanisms c). Randomization changes *which* observables vary together in the hyperbolic
+ensembles, not *how much* they do.
+
+**A model-specific, not a geometry-specific, difference.** The Waxman model is geometric too, yet its correlation
+matrix differs from its randomized versions by only {{< var d_wax_er >}} and {{< var d_wax_dp >}}, close to the
+{{< var d_wax_self >}} between two of its own ensembles, and the distributions overlap (between two Waxman
+ensembles, 95 % of pairs lie below {{< var dq95_wax_self >}}; Waxman against its Erdős–Rényi version, 5 % lie
+below {{< var dq05_wax_er >}}). At the distance scale used here, Waxman networks are barely more clustered than
+random graphs (@fig-models b). The distinctive pattern therefore belongs to the hyperbolic model tested, not to
+spatial embedding as such. Even for that model, the evidence locates the difference but not its cause. The
+degree-preserving control keeps every degree, so the difference must come from structure beyond the degree
+sequence, such as the stronger clustering of the hyperbolic networks ({{< var trans_hyp >}} against
+{{< var trans_dp >}}). Non-geometric mechanisms that produce the same clustering, such as $dk$-random graphs that fix degree
+correlations and clustering [@Orsini2015], were not tested and might reproduce the pattern. The comparisons
+also cover a single parameter point (N = 100, mean degree 6, $T = 0.5$, $\gamma = 2.5$).
+
+::: {.content-visible when-format="html"}
+{{< include _includes/mechanism_explorer.qmd >}}
+:::
+
+![**Geometric models and their randomized versions.** **a**, Leading-mode share of every hyperbolic (left) and
+Waxman (right) configuration and of its Erdős–Rényi and degree-preserving versions; dashed: shuffled control.
+**b**, Root-mean-square difference between the correlation matrices of two ensembles (200 random pairs of
+200-network ensembles; the diagonal compares two independent ensembles of the same model). **c**, Mean $|\cos|$
+between their leading eigenvectors.](figures/figure_5.png){#fig-mechanisms fig-alt="Panel a: paired dot plots of leading-mode share for each configuration, with randomized versions at or above the geometric models. Panel b: matrix of correlation-matrix differences with small values on the diagonal and large values between the hyperbolic model and all others. Panel c: matrix of leading-mode similarities."}
+
+## Do real networks behave the same way? {#sec-empirical}
+
+We applied the same pipeline to three real networks: the arXiv high-energy-physics citation graph
+[@Leskovec2005], the Enron e-mail network [@Klimt2004; @Leskovec2009] and a Twitch friendship network
+[@Rozemberczki2021]. A real network is a single object, so its ensemble consists of {{< var M >}} connected
+subsamples of 3000 nodes, each grown by breadth-first search from a random node. Every subsample was also
+randomized in the two ways above.
+
+**Real networks are more concentrated, and so are their randomized versions.** The leading mode carries
+{{< var citation >}} of the variance for the citation network, {{< var email >}} for e-mail and
+{{< var twitch >}} for Twitch (@fig-empirical a), well above the synthetic ensembles. But the Erdős–Rényi
+versions of the same subsamples are even more concentrated ({{< var er_citation >}}, {{< var er_email >}},
+{{< var er_twitch >}}), and the degree-preserving versions match the real data ({{< var dp_citation >}},
+{{< var dp_email >}}, {{< var dp_twitch >}}). As for the models, concentration alone does not distinguish real
+structure from randomness. For Twitch, part of the concentration comes from near-duplicate observables: keeping
+one observable per group lowers $\lambda_1/p$ to {{< var red_twitch_l1 >}} (@fig-reliability d).
+
+**Their correlation patterns are distinctive.** Two halves of the same network's subsamples differ by
+{{< var ed_citation_real >}} (citation), {{< var ed_email_real >}} (e-mail) and {{< var ed_twitch_real >}}
+(Twitch) in their correlations, but each differs from its degree-preserving version by
+{{< var ed_citation_dp >}}, {{< var ed_email_dp >}} and {{< var ed_twitch_dp >}}, and from its Erdős–Rényi version by
+{{< var ed_citation_er >}}, {{< var ed_email_er >}} and {{< var ed_twitch_er >}} (@fig-empirical b). Real networks organize their
+observables in a way that neither density nor degrees reproduce.
+
+**Their leading modes differ.** The degree sequence largely fixes the leading mode of the Twitch and e-mail
+networks: their degree-preserving versions reproduce it ($|\cos| =$ {{< var cos_twitch_dp >}} and
+{{< var cos_email_dp >}}), and the two resemble each other ({{< var cos_email_twitch >}}), but neither resembles the
+models ($|\cos| \le$ 0.30). The citation network behaves differently: its degree-preserving version does not
+reproduce its leading mode ({{< var cos_citation_dp >}}), which instead partly resembles those of the hyperbolic and
+Waxman models ({{< var cos_citation_hyperbolic >}} and {{< var cos_citation_waxman >}}; @fig-empirical c–d). This
+resemblance is moderate and shared by both models, so it points to a spatial-like constraint in the citation graph
+at most, not to hyperbolic geometry in particular.
+
+![**Real networks.** **a**, Leading-mode share (95 % BCa intervals) of subsamples of three real networks and of
+their Erdős–Rényi and degree-preserving versions, with the synthetic references for comparison; dashed: shuffled
+control. **b**, Root-mean-square difference of correlation matrices between two disjoint halves of the subsamples
+(orange) and between one half and the randomized versions of the other half (grey); median and 5–95 % range over
+200 splits. **c**, Leading-eigenvector loadings, with signs aligned to the hyperbolic mode. **d**, $|\cos|$
+between leading eigenvectors.](figures/figure_6.png){#fig-empirical fig-alt="Panel a: dot plot of leading-mode share for citation, e-mail and Twitch with their randomized versions, Erdős–Rényi highest. Panel b: correlation-matrix differences, larger against randomized versions than between halves. Panel c: heatmap of leading-mode loadings for five ensembles. Panel d: similarity matrix of leading modes, low between real and synthetic ensembles."}
+
+::: {.content-visible when-format="html"}
+{{< include _includes/results_explorer.qmd >}}
+:::
+
+## What have we learned? {#sec-discussion}
+
+The ensemble correlation matrix is a compact description of how structural observables co-vary. Its spectrum
+answers a precise question, how many independent directions of variation an ensemble has, and in every ensemble
+we studied the answer is: few. Observables of networks are not independent.
+
+From a matrix perspective, correlation concentration can arise whenever multiple observables are driven by a
+shared constraint. If a small number of latent factors govern variability, the correlation matrix becomes
+approximately low rank. In hyperbolic ensembles the latent factor is explicit geometry; in randomized ensembles
+it is combinatorial constraint, the fixed number of links or the fixed degree sequence. The difference between
+the two cases is not the existence of alignment but its origin. Low-dimensional spectral structure, therefore,
+signals constraint but does not identify which constraint.
+
+Six findings follow.
+
+1. **Network observables vary together.** In every ensemble, synthetic or real, a few collective modes carry most
+   of the variance of {{< var p >}} observables.
+2. **Spectral concentration is not a unique signature of geometry.** Erdős–Rényi and degree-preserving ensembles
+   are as concentrated as geometric ones or more, for synthetic and real networks alike.
+3. **The correlation structure contains information beyond eigenvalue concentration.** Matrices with the same
+   spectrum can organize the observables differently, and the comparisons that separate ensembles here are
+   comparisons of whole matrices and leading eigenvectors, not of concentration.
+4. **The tested hyperbolic model has a correlation pattern that its randomized controls do not reproduce.** The
+   difference exceeds sampling noise in every resampled pair, but it is not shared by the Waxman model and has not
+   been tested against non-geometric mechanisms that reproduce clustering. It is a property of this model, not yet
+   evidence that geometry as such leaves a collective signature.
+5. **Redundancy and finite ensembles shape apparent dimensionality.** Small ensembles inflate concentration and make
+   leading modes unreliable; near-duplicate observables can manufacture a dominant mode; a parameter-stable mode
+   must be judged against the variation between identical ensembles.
+6. **Empirical signatures are not fully reproduced by the tested models.** Each real network differs from its
+   randomized versions, and its leading mode resembles neither model closely; for two of the three, the degree
+   sequence alone largely fixes the leading mode.
+
+These results agree with earlier observations that dependencies between network properties are specific to the
+ensemble that generates them [@Cardanobile2012], and with the finding that much of the structure of real networks
+follows from degrees, degree correlations and clustering [@Orsini2015]. They suggest a practical rule: a collective
+signature supports a particular mechanism only if it is absent from controls that preserve those simpler
+properties.
+
+Constraint leaves a spectral trace. But not every trace implies geometry.
+
+### Limitations
+
+Dimensionality is defined operationally, through the spectrum of the observable correlation matrix; no intrinsic
+dimension of an underlying space is inferred. The observable family is finite, and a different family could
+change the correlation structure. The synthetic networks are small (mostly 100 nodes), as in the original design of
+the study; the finite-size check at $N = 1000$ shows lower but still comparable concentration
+([Supplementary S1](supplementary.qmd#sec-s-generators)). Subsamples of a real network overlap (mean node overlap
+{{< var overlap_citation >}}–{{< var overlap_twitch >}}), so they are dependent draws and their bootstrap
+intervals are too narrow by an unknown amount. Finally, the analysis is correlational: eigenvectors describe joint
+fluctuations, not causal dependence.
+
+### Open questions
+
+Which features of a generative mechanism set the *pattern* of its observable correlations, and can that pattern be
+predicted from the model's equations rather than measured? Would a hyperbolic model fitted to each real network
+reproduce its collective structure, or only its local statistics? Answering these questions requires larger
+networks, fitted rather than generic model parameters, and ensembles of independent real networks rather than
+subsamples of one.
+
+## Acknowledgements {.appendix}
+
+We thank the maintainers of the Stanford Large Network Dataset Collection. AI-assisted tools were used to support
+code review, computational validation, documentation, language editing and the preparation of scientific
+visualizations. The authors reviewed the methodology, results and interpretations and take responsibility for the
+final work. Author contributions are listed on the [About](about.qmd#sec-credit) page.
+
+::: {.content-visible when-format="html"}
+## References {.appendix}
+:::
+
+::: {#refs}
+:::
