@@ -5,7 +5,7 @@ subtitle: "Models, observables, spectral analysis and validation"
 
 This page gives the complete specification of the analysis. Every parameter is read from
 [`config/experiment.yaml`](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/blob/development/v1.0.0/config/experiment.yaml),
-and every equation below corresponds to a named function in `scripts/netgeom/`.
+and every equation below corresponds to a named function in `netgeom/`.
 
 ## Network models {#sec-models}
 
@@ -92,7 +92,7 @@ in the article.
 ## Observables {#sec-observables}
 
 Every network, synthetic or empirical, is described by the same $p = 15$ observables, computed on its largest
-connected component with one definition each (`scripts/netgeom/observables.py`). The fraction of nodes in the
+connected component with one definition each (`netgeom/observables.py`). The fraction of nodes in the
 largest component is recorded separately and is not an observable.
 
 {{< include _generated/observables.md >}}
@@ -161,4 +161,4 @@ therefore shifted upwards. The BCa interval corrects for both the bias and the s
 
 Python 3.12 with NumPy, SciPy, pandas, NetworkX and Matplotlib (versions pinned in `environment.yml`). The
 interactive illustrations use Observable JS in Quarto; the models in the browser follow the same equations
-(`website/js/netmodels.js`).
+(`js/netmodels.js` in the source of this website).

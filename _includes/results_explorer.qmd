@@ -1,7 +1,7 @@
 ::: {.interactive-figure #ill-results}
 
 ::: {.ill-label}
-Interactive explorer · study results (read from `results/spectra/`)
+Interactive explorer · study results (read from `1.3 Validation/results/spectra/`)
 :::
 
 ```{ojs}
@@ -76,6 +76,6 @@ html`<div class="rx-grid">
 ::: {.ill-caption}
 **Explore the results.** Choose ensembles to compare their spectra, cumulative variance and leading modes, and choose
 one ensemble to see its full correlation matrix. Hover for exact values. All numbers are read from the saved results
-of the analysis (`results/spectra/`); nothing is recomputed in the browser.
+of the analysis (`1.3 Validation/results/spectra/`); nothing is recomputed in the browser.
 :::
 :::

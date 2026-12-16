@@ -1,7 +1,7 @@
 ::: {.interactive-figure #ill-mechanisms}
 
 ::: {.ill-label}
-Interactive explorer · study results (read from `results/`)
+Interactive explorer · study results (read from `1.3 Validation/results/`)
 :::
 
 ```{ojs}

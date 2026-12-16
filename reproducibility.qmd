@@ -10,47 +10,57 @@ the commands below. The website itself only reads saved results; rendering it re
 ## Set up
 
 ```bash
-git clone https://github.com/curiogen/Signatures-Induced-by-Network-Geometry.git
+git clone -b development/v1.0.0 https://github.com/curiogen/Signatures-Induced-by-Network-Geometry.git
 cd Signatures-Induced-by-Network-Geometry
 mamba env create -f environment.yml      # or: conda env create -f environment.yml
 mamba activate netgeom
-python -m pytest -q tests                # checks of models, observables and spectral code
+python -m pytest -q tests                # checks of models, observables, spectral code and saved results
 ```
 
-Quarto (version 1.6 or later) is needed only to build the website and the PDF.
+Quarto (version 1.10 or later) is needed only to build this website and the PDF, whose source is kept separately
+from the analysis code.
 
 ## Run the analysis
 
-| Step | Command | What it does | Time* |
-|---|---|---|---|
-| 0 | `bash scripts/00_download_data.sh` | download the three SNAP networks into `data/raw/` and verify checksums | < 1 min |
-| 1 | `python scripts/01_generate_networks.py` | synthetic ensembles, empirical subsamples, randomized controls | ~ 20 min |
-| 2 | `python scripts/02_compute_observables.py` | the 15 observables of every network | ~ 10 min |
-| 3 | `python scripts/03_spectral_analysis.py` | correlation matrices, spectra, bootstrap intervals, shuffled controls | ~ 5 min |
-| 4 | `python scripts/04_validation.py` | ensemble size, stability, redundancy, model comparison, subsample overlap | ~ 5 min |
-| 5 | `python scripts/05_checksums.py` | checksums of all results | seconds |
-| — | `python figures/scripts/make_individual.py` | every figure panel on its own, plus its source data | < 1 min |
-| — | `python figures/assembly/assemble_figures.py` | the assembled multi-panel figures | < 1 min |
-| — | `python website/build_web_data.py` | tables and data files read by the website | seconds |
-| — | `cd website && quarto render` | the website and the PDF | ~ 1 min |
+Each command is run from the folder given in the table.
 
-: Pipeline steps. *On a 10-core laptop. `./run_all.sh` runs everything in order; `./run_all.sh figures` starts from the saved results. {#tbl-steps}
+| Step | Folder | Command | What it does | Time* |
+|---|---|---|---|---|
+| 0 | repository root | `bash data_download.sh` | download twitch/DE from SNAP; verify the checksums of all three networks | < 1 min |
+| 1 | `1.0 Generating Networks/1.0.2 Hyperbolic/` | `python PSO-N100.py`, then `python PSO-N1000.py` | hyperbolic ensembles and the 15 observables of every network | < 1 min |
+| 2 | `1.0 Generating Networks/1.0.1 Euclidean/` | `python Waxman100.py` | Waxman ensembles and their observables | < 1 min |
+| 3 | `Real World Data (citation)/`, `(email-Enron)/`, `(twitch)/` | `python citation_subsampling.py`, `python email-sub-sampling.py`, `python twitch-sub-sampling.py` | breadth-first subsamples of the three real networks | ~ 1 min |
+| 4 | the same three folders | `python citation_observables.py`, `python email-sampling-obs.py`, `python twitch-sampling-obs.py` | the observables of every subsample | ~ 6 min |
+| 5 | `1.0 Generating Networks/1.0.3 Null Models/` | `python er_null.py`, then `python dp_null.py` | randomized controls of every ensemble and their observables | ~ 35 min |
+| 6 | `1.3 Validation/` | `python spectral_analysis.py` | correlation matrices, spectra, bootstrap intervals, shuffled controls | seconds |
+| 7 | `1.3 Validation/` | `python run_validation.py` | ensemble size, stability, redundancy, model comparison, subsample overlap | ~ 3 min |
+| 8 | `1.3 Validation/` | `python summary_numbers.py`, then `python checksums.py` | the numbers quoted in the article; checksums of all results | seconds |
+| — | repository root | `python "2.0 Figures/scripts/make_individual.py"` | every figure panel on its own, plus its source data | < 1 min |
+| — | repository root | `python "2.0 Figures/assembly/assemble_figures.py"` | the assembled multi-panel figures | seconds |
+| — | website source | `python build_web_data.py <path to the analysis repository>` | copies data, tables and figures for the website (optional; the website source already contains them) | seconds |
+| — | website source | `quarto render` | the website and the PDF | ~ 1 min |
 
-Steps 1 and 2 use all processor cores. Any step can be limited to some ensembles by naming them, for example
-`python scripts/02_compute_observables.py hyperbolic_ref waxman_ref`.
+: Pipeline steps. *On a 10-core laptop. `./run_all.sh` runs steps 0–8 and the figures in order, together with the
+exploratory scripts in `1.1 Euclidean/`, `1.2 Hyperbolic/` and `Real World Data (…)/`; `./run_all.sh compute`
+runs only the tests and steps 0–8 and `./run_all.sh figures` only the figures, from the saved results. {#tbl-steps}
+
+Steps 1–5 use all processor cores. The generating and null-model scripts can be limited to some ensembles by
+naming them, for example `python PSO-N100.py hyperbolic_ref` or `python er_null.py hyperbolic_ref`.
 
 ## What is saved where
 
-| Folder | Content | In git? |
+| Location | Content | In git? |
 |---|---|---|
 | `config/experiment.yaml` | every parameter of the study | yes |
-| `results/networks/` | generated networks (`.npz`) and a log of realized parameters | log only (networks are regenerated in step 1) |
-| `results/observables/` | one table per ensemble: networks × observables | yes |
-| `results/spectra/` | spectral summaries, eigenvalues, eigenvectors, correlation matrices | yes |
-| `results/validation/` | outputs of step 4 | yes |
-| `figures/source_data/` | the exact numbers plotted in each panel | yes |
-| `figures/individual/`, `figures/panels/` | single panels and assembled figures (SVG, PDF, PNG) | yes |
-| `data/manifests/` | checksums of raw data and of all results | yes |
+| `networks.npz` in each ensemble folder under `1.0 Generating Networks/`; `subsamples.npz` in `Real World Data (…)/*_subsamples/` | generated networks and subsamples | no (regenerated exactly in steps 1–5) |
+| `1.0 Generating Networks/generation_log.csv` | realized parameters of every ensemble | yes |
+| `observables.csv` in each ensemble folder; `Real World Data (…)/*_ensemble/` | one table per ensemble: networks × observables | yes |
+| `1.3 Validation/results/spectra/` | spectral summaries, eigenvalues, eigenvectors, correlation matrices | yes |
+| `1.3 Validation/results/validation/` | outputs of step 7 | yes |
+| `1.3 Validation/results/` | `summary_numbers.yml` (numbers quoted in the article) and `results_checksums.tsv` (checksums of all results) | yes |
+| `2.0 Figures/source_data/` | the exact numbers plotted in each panel | yes |
+| `2.0 Figures/individual/`, `2.0 Figures/panels/` | single panels and assembled figures (SVG, PDF, PNG) | yes |
+| `data_download.sh` | checksums of the raw data | yes |
 
 : Repository layout. {#tbl-layout}
 
@@ -58,22 +68,22 @@ Steps 1 and 2 use all processor cores. Any step can be limited to some ensembles
 
 All random numbers derive from the master seed in `config/experiment.yaml` (see
 [Methods](methods.qmd#sec-seeds)). Running the full pipeline twice on the same machine gives byte-identical
-result files; compare `data/manifests/results_checksums.tsv` before and after a rerun to check. Different
+result files; compare `1.3 Validation/results/results_checksums.tsv` before and after a rerun to check. Different
 versions of NumPy or NetworkX may change random streams or algorithm details, which changes individual networks
 but should not change the conclusions beyond the sampling uncertainty reported.
 
 ## Interactive illustrations
 
 The illustrations marked *simulated in your browser* in the article (the model gallery, the hyperbolic disk and the correlation demonstration) run small versions of the models in
-JavaScript (`website/js/netmodels.js`), with the same equations as the analysis code. They are teaching aids;
+JavaScript (`js/netmodels.js` in the source of this website), with the same equations as the analysis code. They are teaching aids;
 no result in the article depends on them. The interactive result explorer reads the files in
-`website/data/`, which are copies of `results/spectra/`.
+`data/` of the website source, which are copies of `1.3 Validation/results/spectra/`.
 
 ## Known limitations of the computation
 
 - Path lengths, community detection and the four-point δ use sampling; their values carry a small Monte Carlo
   error, identical across reruns because the seeds are fixed.
 - The degree-preserving randomization uses ten swaps per edge. The number of networks for which NetworkX could
-  not complete all requested swaps is recorded in `results/networks/generation_log.csv` (column
+  not complete all requested swaps is recorded in `1.0 Generating Networks/generation_log.csv` (column
   `incomplete_swaps`); it was {{< var incomplete_swaps >}} in this version.
 - Empirical subsamples of the same network overlap and are not independent ([Supplementary S6](supplementary.qmd#sec-s-overlap)).
