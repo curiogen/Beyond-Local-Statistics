@@ -1,2 +1,12 @@
+# Quarto build output and caches
+/_site/
 /.quarto/
+/_freeze/
 **/*.quarto_ipynb
+/*.html
+/*_files/
+
+# Python / OS
+__pycache__/
+*.pyc
+.DS_Store
