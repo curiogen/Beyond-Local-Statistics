@@ -4,29 +4,11 @@ title: "About this work"
 
 ## Authors {#sec-authors}
 
-**Aaryan Singh** and **Arvind Iyer**
-
-This research was carried out within the CurioGen Lab research mentorship programme.
+{{< include _generated/authors.md >}}
 
 ::: {.callout-note appearance="minimal"}
-Author list, order and affiliations are proposed and await the authors' confirmation before release.
+Author list, order, affiliations, contributions and the funding statement await the authors' final approval.
 :::
-
-## Author contributions {#sec-credit}
-
-Author contributions (CRediT; proposed, pending the authors' approval). **Aaryan Singh:** conceptualization,
-methodology, software, formal analysis, investigation, data curation, visualization, writing – original draft,
-writing – review and editing. **Arvind Iyer:** conceptualization, methodology, validation, supervision, writing –
-review and editing.
-
-## Acknowledgements {#sec-ack}
-
-We thank the maintainers of the Stanford Large Network Dataset Collection for making the empirical networks
-available.
-
-AI-assisted tools were used to support code review, computational validation, documentation, language editing and
-the preparation of scientific visualizations. The authors reviewed the methodology, results and interpretations and
-take responsibility for the final work.
 
 ## Versions and corrections {#sec-versions}
 
@@ -46,18 +28,12 @@ list every methodological change.
 Version 1.0.0 has not yet been released. A DOI will be added here once the release is archived.
 :::
 
-```bibtex
-@misc{Singh2026NetworkGeometry,
-  author = {Singh, Aaryan and Iyer, Arvind},
-  title  = {Beyond Local Statistics: Can Collective Network Signatures Reveal Underlying Geometry?},
-  year   = {2026},
-  note   = {Version 1.0.0},
-  url    = {https://github.com/curiogen/Signatures-Induced-by-Network-Geometry}
-}
-```
+{{< include _generated/cite.md >}}
 
 Please also cite the data sources listed in the [Methods](methods.qmd#sec-data).
 
 ## Licence {#sec-licence}
 
 To be decided before release.
+
+{{< include _generated/back_matter.md >}}

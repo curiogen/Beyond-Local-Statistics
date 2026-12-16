@@ -124,3 +124,6 @@ blockquote { font-style: italic; color: $cg-ink-2; border-left: 3px solid $cg-ru
 .ss-grid figure { margin: 0; }
 .ss-table { font-family: $font-family-sans-serif; font-size: 0.8rem; margin-top: 0.6rem; }
 .ss-table td { padding: 0.15rem 0.8rem 0.15rem 0; }
+
+// author / correspondence line under the article title (HTML)
+.author-note { font-size: 0.85rem; color: #5f6368; margin: -0.4rem 0 1.2rem; }

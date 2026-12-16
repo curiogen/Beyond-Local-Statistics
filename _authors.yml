@@ -1,0 +1,86 @@
+# Single source of author and publication metadata.
+#
+# Read by Quarto (index.qmd: title block of the article and the PDF) and by
+# tools/sync_metadata.py, which writes from it:
+#   _generated/authors.md, _generated/back_matter.md, _generated/cite.md
+#   CITATION.cff and .zenodo.json (here, and in the research repository if its path is given)
+# Edit this file only; then run  python tools/sync_metadata.py [path/to/research-repository]
+# Everything below marked "pending approval" must be confirmed by the authors before release.
+
+author:
+  - name:
+      given: Aaryan
+      family: Singh
+    email: theaaryansinghhh@gmail.com
+    url: https://theaaryansinghh.github.io/
+    affiliations:
+      - ref: juit
+    roles:                                     # CRediT (pending approval)
+      - conceptualization
+      - methodology
+      - software
+      - formal analysis
+      - investigation
+      - data curation
+      - visualization
+      - writing – original draft
+      - writing – review & editing
+  - name:
+      given: Arvind
+      family: Iyer
+    email: arvindkrishnamurthy.iyer@uhn.ca
+    url: https://arvindkiyer.com/
+    orcid: 0000-0002-8247-700X
+    corresponding: true
+    affiliations:
+      - ref: pmcc
+    roles:                                     # CRediT (pending approval)
+      - conceptualization
+      - methodology
+      - validation
+      - supervision
+      - writing – review & editing
+
+affiliations:
+  - id: juit
+    name: Jaypee University of Information Technology (JUIT)
+    city: Solan
+    region: Himachal Pradesh
+    country: India
+  - id: pmcc
+    name: Princess Margaret Cancer Centre, University Health Network
+    city: Toronto
+    region: Ontario
+    country: Canada
+
+# Fields Quarto does not define; used by tools/sync_metadata.py.
+publication:
+  version: 1.0.0
+  year: 2026
+  identity: CurioGen
+  positions:
+    Aaryan Singh: Bachelor's student
+  code-url: https://github.com/curiogen/Signatures-Induced-by-Network-Geometry
+  keywords: [network science, hyperbolic networks, random graphs, correlation spectra, null models]
+  mentorship: >-
+    This work was undertaken through the CurioGen research mentorship initiative.
+  disclaimer: >-
+    This work was conducted independently through the CurioGen research mentorship initiative. Institutional
+    affiliations are provided for author identification only. The views, findings and conclusions presented in this
+    work are those of the authors and do not necessarily reflect those of their affiliated institutions.
+  funding: >-
+    [To be confirmed by the authors before release.]
+  ai-assistance: >-
+    AI-assisted tools were used to support code review, computational validation, documentation, language editing
+    and the preparation of figures. The authors reviewed all methods, results and interpretations and take
+    responsibility for the work.
+  acknowledgements: >-
+    We thank the maintainers of the Stanford Large Network Dataset Collection for making the empirical networks
+    available.
+  data-availability: >-
+    The empirical networks are publicly available from the Stanford Large Network Dataset Collection:
+    cit-HepPh [@Leskovec2005], email-Enron [@Klimt2004; @Leskovec2009] and twitch/DE [@Rozemberczki2021].
+  code-availability: >-
+    Code, numerical results, figure source data and instructions to reproduce every result are available at
+    <https://github.com/curiogen/Signatures-Induced-by-Network-Geometry>. An archived release with a DOI will be
+    added on publication.

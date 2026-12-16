@@ -1,8 +1,6 @@
 ---
 title: "Beyond Local Statistics: Can Collective Network Signatures Reveal Underlying Geometry?"
-author:
-  - name: Aaryan Singh
-  - name: Arvind Iyer
+metadata-files: [_authors.yml]          # authors, affiliations, ORCID, correspondence
 date: last-modified
 date-format: "D MMMM YYYY"
 abstract: |
@@ -27,6 +25,7 @@ format:
     toc: true
   typst:
     toc: false
+    template-partials: [_typst/typst-template.typ, _typst/typst-show.typ]
     papersize: a4
     margin: {x: 2.2cm, y: 2.4cm}
     fontsize: 10pt
@@ -37,6 +36,10 @@ format:
 ::: {.content-visible when-format="html"}
 ::: {.version-note}
 Version 1.0.0 · draft for review · [Download PDF](index.pdf) · [Code and data](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry) · DOI to be assigned on release
+:::
+
+::: {.author-note}
+{{< include _generated/title_note.md >}}
 :::
 :::
 
@@ -434,12 +437,7 @@ reproduce its collective structure, or only its local statistics? Answering thes
 networks, fitted rather than generic model parameters, and ensembles of independent real networks rather than
 subsamples of one.
 
-## Acknowledgements {.appendix}
-
-We thank the maintainers of the Stanford Large Network Dataset Collection. AI-assisted tools were used to support
-code review, computational validation, documentation, language editing and the preparation of scientific
-visualizations. The authors reviewed the methodology, results and interpretations and take responsibility for the
-final work. Author contributions are listed on the [About](about.qmd#sec-credit) page.
+{{< include _generated/back_matter.md >}}
 
 ::: {.content-visible when-format="html"}
 ## References {.appendix}
