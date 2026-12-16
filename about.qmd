@@ -15,7 +15,7 @@ several parameter variations produced identical models. This version corrects th
 observable definitions for all networks, adds Euclidean and randomized controls, and adds the statistical checks
 described in the [Methods](methods.qmd#sec-validation). The conclusions in the article rest only on the
 corrected analysis. The earlier code remains available in the repository history; the
-[release notes](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/blob/development/v1.0.0/docs/CHANGES.md)
+[release notes](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/blob/development/v1.0.0/CHANGES.md)
 list every methodological change.
 
 ## How to cite {#sec-cite}
