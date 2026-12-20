@@ -39,10 +39,10 @@ website:
         href: about.qmd
     right:
       - icon: github
-        href: https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/tree/development/v1.0.0
+        href: https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/tree/v1.0.0
         aria-label: "Source code on GitHub"
   page-footer:
-    left: "CurioGen · Version 0.9 — Working Draft"
+    left: "CurioGen · Version 1.0.0 · 20 December 2026 · DOI [10.5281/zenodo.25464303](https://doi.org/10.5281/zenodo.25464303)"
     right: "Built with [Quarto](https://quarto.org)"
 
 bibliography: references.bib

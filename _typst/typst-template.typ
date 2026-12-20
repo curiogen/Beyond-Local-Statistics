@@ -1,6 +1,7 @@
-// Quarto's typst-template.typ (Quarto 1.10), changed only in the title block: author names in semibold,
-// unjustified affiliations, and the `thanks` note (correspondence, disclaimer) set under the date instead of as a
-// footnote, which Typst does not place inside the floated title block.
+// Quarto's typst-template.typ (Quarto 1.10), changed in the title block (author names in semibold, unjustified
+// affiliations, the `thanks` line with DOI and correspondence mark set under the date instead of as a footnote,
+// which Typst does not place inside the floated title block) and in the page style: page numbers "n / N",
+// left-aligned captions, figures placed at the top or bottom of a page, and coloured links.
 
 #let article(
   title: none,
@@ -53,6 +54,11 @@
   show raw: set text(font: codefont) if codefont != none
 
   set heading(numbering: sectionnumbering)
+  set page(numbering: "1 / 1", number-align: center)
+  set figure(placement: auto)
+  show figure.caption: it => align(left, block(width: 100%)[#set par(justify: true); #it])
+  show figure: set block(above: 1.4em, below: 1.4em)
+  show link: set text(fill: rgb("#2b4fb8"))
 
   show link: set text(fill: rgb(content-to-string(linkcolor))) if linkcolor != none
   show ref: set text(fill: rgb(content-to-string(citecolor))) if citecolor != none
@@ -81,7 +87,7 @@
             #set text(style: heading-style) if heading-style != "normal"
             #set text(fill: heading-color) if heading-color != black
 
-            #text(size: title-size)[#title]
+            #text(size: title-size, hyphenate: false)[#title]
             #(if subtitle != none {
               parbreak()
               text(size: subtitle-size)[#subtitle]

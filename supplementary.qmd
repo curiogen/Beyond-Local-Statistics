@@ -41,12 +41,12 @@ denote the Erdős–Rényi and degree-preserving versions of the ensemble that f
 {{< include _generated/overlap.md >}}
 
 Because breadth-first samples of the same network share nodes and edges, the 200 subsamples of each network are
-correlated draws. This makes the bootstrap intervals for the empirical ensembles too narrow by an amount we
-cannot estimate from the data alone; the comparison with randomized versions of the same subsamples is not
+dependent draws. The bootstrap intervals for the empirical ensembles are therefore too narrow by an amount that
+cannot be estimated from the data alone. The comparison with randomized versions of the same subsamples is less
 affected, because each randomized network inherits the overlap of the subsample it came from.
 
 ## S7 · Source data and figure manifest {#sec-s-manifest}
 
-Every panel's plotted numbers are in `figures/source_data/<panel>.csv`; the mapping from figures to panels,
-source data and code is in
-[`figures/FIGURES.md`](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/blob/development/v1.0.0/2.0%20Figures/FIGURES.md).
+The numbers plotted in every panel are in `2.0 Figures/source_data/<panel>.csv` of the research repository; the
+mapping from figures to panels, source data and code is in
+[`figures/FIGURES.md`](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/blob/v1.0.0/2.0%20Figures/FIGURES.md).

@@ -1,14 +1,6 @@
-## Author information {.appendix}
+## Institutional statement {.appendix}
 
-Aaryan Singh: Jaypee University of Information Technology (JUIT), Solan, Himachal Pradesh, India.
-
-Arvind Iyer: Princess Margaret Cancer Centre, University Health Network, Toronto, Ontario, Canada.
-
-Correspondence: Arvind Iyer ([arvindkrishnamurthy.iyer@uhn.ca](mailto:arvindkrishnamurthy.iyer@uhn.ca)).
-
-## Institutional disclaimer {.appendix}
-
-This work was conducted independently through the CurioGen research mentorship initiative. Institutional affiliations are provided for author identification only. The views, findings and conclusions presented in this work are those of the authors and do not necessarily reflect those of their affiliated institutions.
+This work was conducted independently through the CurioGen research mentorship initiative. Institutional affiliations are provided for identification purposes only.
 
 ## Author contributions {.appendix}
 
@@ -16,11 +8,11 @@ CRediT taxonomy. **Aaryan Singh:** Conceptualization, methodology, software, for
 
 ## Use of AI-assisted tools {.appendix}
 
-AI-assisted tools were used to support code review, computational validation, documentation, language editing and the preparation of figures. All methods, results and interpretations are subject to review and approval by the authors.
+AI-assisted tools were used for code review, computational validation, documentation, language editing and figure preparation. The authors reviewed all methods, results and interpretations and take full responsibility for the content.
 
 ## Acknowledgements {.appendix}
 
-We thank the maintainers of the Stanford Large Network Dataset Collection for making the empirical networks available.
+We thank Dr. Miljan Petrović for his constructive feedback and helpful discussions on an earlier version of this work. We also thank the maintainers of the Stanford Large Network Dataset Collection (SNAP) for making the empirical networks publicly available.
 
 ## Data availability {.appendix}
 
@@ -28,4 +20,8 @@ The empirical networks are publicly available from the Stanford Large Network Da
 
 ## Code availability {.appendix}
 
-Code, numerical results, figure source data and instructions to reproduce every result are available at <https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/tree/development/v1.0.0>.
+Code, numerical results, figure source data and instructions to reproduce every result are archived on Zenodo ([doi:10.5281/zenodo.25464303](https://doi.org/10.5281/zenodo.25464303)) and available on GitHub ([curiogen/Signatures-Induced-by-Network-Geometry, release v1.0.0](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/tree/v1.0.0)).
+
+## Licence {.appendix}
+
+The article text and figures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the code is released under the MIT licence.

@@ -5,7 +5,7 @@
 #   _generated/authors.md, _generated/back_matter.md, _generated/cite.md
 #   CITATION.cff and .zenodo.json (here, and in the research repository if its path is given)
 # Edit this file only; then run  python tools/sync_metadata.py [path/to/research-repository]
-# Everything below marked "pending approval" must be confirmed by the authors before release.
+# Approved by all authors for Version 1.0.0 (20 December 2026). Licences: pending author confirmation.
 
 author:
   - name:
@@ -15,7 +15,7 @@ author:
     url: https://theaaryansinghh.github.io/
     affiliations:
       - ref: juit
-    roles:                                     # CRediT (pending approval)
+    roles:                                     # CRediT
       - conceptualization
       - methodology
       - software
@@ -34,7 +34,7 @@ author:
     corresponding: true
     affiliations:
       - ref: pmcc
-    roles:                                     # CRediT (pending approval)
+    roles:                                     # CRediT
       - conceptualization
       - methodology
       - validation
@@ -55,37 +55,43 @@ affiliations:
 
 # Fields Quarto does not define; used by tools/sync_metadata.py.
 publication:
-  version: "0.9"
-  status: Working Draft
-  status-note: >-
-    This is a working draft. It has not yet been approved by all authors, and its content, author contributions
-    and statements may change before Version 1.0.0.
+  version: "1.0.0"
+  status: 20 December 2026
+  date-released: "2026-12-20"
+  doi: 10.5281/zenodo.25464303
+  # SPDX identifiers: MIT for the original code, CC BY 4.0 for the original article and figures (LICENSES.md)
+  licenses: [MIT, CC-BY-4.0]
   year: 2026
   identity: CurioGen
   positions:
     Aaryan Singh: Bachelor's student
   repository: https://github.com/curiogen/Signatures-Induced-by-Network-Geometry
-  # the corrected code is on this branch until Version 1.0.0 is merged and released
-  code-url: https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/tree/development/v1.0.0
+  # release tag of the research repository (create tag v1.0.0 before the website is published)
+  code-url: https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/tree/v1.0.0
+  website: https://curiogen.github.io/Beyond-Local-Statistics/
+  article-repository: https://github.com/curiogen/Beyond-Local-Statistics
   keywords: [network science, hyperbolic networks, random graphs, correlation spectra, null models]
-  mentorship: >-
-    This work was undertaken through the CurioGen research mentorship initiative.
-  disclaimer: >-
+  institutional-statement: >-
     This work was conducted independently through the CurioGen research mentorship initiative. Institutional
-    affiliations are provided for author identification only. The views, findings and conclusions presented in this
-    work are those of the authors and do not necessarily reflect those of their affiliated institutions.
+    affiliations are provided for identification purposes only.
   # Funding statement: left for the authors' final approval. Empty = no Funding section is shown.
   funding:
   ai-assistance: >-
-    AI-assisted tools were used to support code review, computational validation, documentation, language editing
-    and the preparation of figures. All methods, results and interpretations are subject to review and approval by
-    the authors.
+    AI-assisted tools were used for code review, computational validation, documentation, language editing and
+    figure preparation. The authors reviewed all methods, results and interpretations and take full responsibility
+    for the content.
   acknowledgements: >-
-    We thank the maintainers of the Stanford Large Network Dataset Collection for making the empirical networks
-    available.
+    We thank Dr. Miljan Petrović for his constructive feedback and helpful discussions on an earlier version of this
+    work. We also thank the maintainers of the Stanford Large Network Dataset Collection (SNAP) for making the
+    empirical networks publicly available.
   data-availability: >-
     The empirical networks are publicly available from the Stanford Large Network Dataset Collection:
     cit-HepPh [@Leskovec2005], email-Enron [@Klimt2004; @Leskovec2009] and twitch/DE [@Rozemberczki2021].
   code-availability: >-
-    Code, numerical results, figure source data and instructions to reproduce every result are available at
-    <https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/tree/development/v1.0.0>.
+    Code, numerical results, figure source data and instructions to reproduce every result are archived on Zenodo
+    ([doi:10.5281/zenodo.25464303](https://doi.org/10.5281/zenodo.25464303)) and available on GitHub
+    ([curiogen/Signatures-Induced-by-Network-Geometry, release
+    v1.0.0](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/tree/v1.0.0)).
+  license-statement: >-
+    The article text and figures are licensed under
+    [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the code is released under the MIT licence.

@@ -1,6 +1,7 @@
 // Quarto's typst-show.typ (Quarto 1.10) with a fuller author block: affiliation address, corresponding-author
-// mark, website and ORCID, and a note under the title block with correspondence and the institutional disclaimer.
-// All values come from _authors.yml.
+// mark, email, website and ORCID, and one line under the date with the DOI and the link to the interactive article.
+// All values come from _authors.yml. Pandoc escapes "@" and "//" for Typst markup, so the escapes are removed from
+// the link targets.
 #show: doc => article(
 $if(title)$
   title: [$title$],
@@ -14,7 +15,7 @@ $for(by-author)$
 $if(it.name.literal)$
     ( name: [$it.name.literal$$if(it.attributes.corresponding)$\*$endif$],
       affiliation: [$for(it.affiliations)$$it.name$, $it.city$, $it.region$, $it.country$$sep$; $endfor$],
-      email: [#link("mailto:$it.email$")[$it.email$]$if(it.url)$ \ #link("$it.url$")[$it.url$]$endif$$if(it.orcid)$ \ ORCID #link("https://orcid.org/$it.orcid$")[$it.orcid$]$endif$] ),
+      email: [#link("mailto:" + "$it.email$".replace("\\", ""))[$it.email$]$if(it.url)$ \ #link("$it.url$".replace("\\", ""))[$it.url$]$endif$$if(it.orcid)$ \ ORCID #link("https://orcid.org/$it.orcid$")[$it.orcid$]$endif$] ),
 $endif$
 $endfor$
     ),
@@ -75,7 +76,7 @@ $endif$
 $if(linestretch)$
   linestretch: $linestretch$,
 $endif$
-  thanks: [*Version $publication.version$ — $publication.status$.* $publication.status-note$ \ $for(by-author)$$if(it.attributes.corresponding)$Corresponding author: $it.name.literal$ (#link("mailto:$it.email$")[$it.email$]). $endif$$endfor$ \ $publication.disclaimer$],
+  thanks: [\*Corresponding author #h(1.2em) DOI #link("https://doi.org/$publication.doi$")[$publication.doi$] #h(1.2em) Interactive article #link("$publication.website$".replace("\\", ""))[curiogen.github.io/Beyond-Local-Statistics]],
 $if(linkcolor)$
   linkcolor: [$linkcolor$],
 $endif$

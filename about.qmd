@@ -1,27 +1,13 @@
 ---
-title: "About this work"
+title: "About"
 ---
 
 ## Authors {#sec-authors}
 
 {{< include _generated/authors.md >}}
 
-## Versions and corrections {#sec-versions}
-
-**Version 0.9** (this working draft) replaces the exploratory analysis first published in the repository in
-January 2026. That analysis used a hyperbolic generator in which the radial coordinates grew linearly rather than
-logarithmically with birth time and the target mean degree was not used; as a result most nodes were isolated and
-several parameter variations produced identical models. This version corrects the generator, uses one set of
-observable definitions for all networks, adds Euclidean and randomized controls, and adds the statistical checks
-described in the [Methods](methods.qmd#sec-validation). The conclusions in the article rest only on the
-corrected analysis. The earlier code remains available in the repository history; the
-[release notes](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/blob/development/v1.0.0/CHANGES.md)
-list every methodological change.
-
 ## How to cite {#sec-cite}
 
 {{< include _generated/cite.md >}}
 
 Please also cite the data sources listed in the [Methods](methods.qmd#sec-data).
-
-{{< include _generated/back_matter.md >}}

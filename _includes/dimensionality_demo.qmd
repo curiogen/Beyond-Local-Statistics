@@ -69,10 +69,10 @@ html`<div class="dm-grid">
 ::: {.ill-caption}
 **Correlation blocks shape the spectrum.** Twelve simulated observables, some driven by a shared hidden factor.
 Each block of mutually correlated observables produces one large eigenvalue; the rest of the spectrum stays near 1.
-Two cautions follow. With *independent* observables and few realizations (drag *M* down to 10–30), the largest
-eigenvalue still rises well above 1, up to the dashed Marchenko–Pastur limit: concentration from finite sampling alone.
-With *one redundant block* (several near-copies of the same quantity) the leading mode carries a large share of the
-variance, yet nothing about the mechanism has changed: we simply measured the same thing several times. A low-dimensional
-spectrum therefore says that *some* constraint couples the observables, not *which* one.
+With *independent* observables and few realizations (set *M* to 10–30), the largest eigenvalue still rises well
+above 1, up to the dashed Marchenko–Pastur limit: finite sampling alone produces concentration. With *one redundant
+block* (several near-copies of one quantity), the leading mode carries a large share of the variance only because
+the same quantity was measured several times. A low-dimensional spectrum shows that the observables share sources
+of variation, not what those sources are.
 :::
 :::

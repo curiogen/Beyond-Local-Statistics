@@ -3,14 +3,14 @@ title: "Methods"
 subtitle: "Models, observables, spectral analysis and validation"
 ---
 
-This page gives the complete specification of the analysis. Every parameter is read from
-[`config/experiment.yaml`](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/blob/development/v1.0.0/config/experiment.yaml),
-and every equation below corresponds to a named function in `netgeom/`.
+This page specifies the analysis in full. Every parameter is read from
+[`config/experiment.yaml`](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry/blob/v1.0.0/config/experiment.yaml),
+and each equation below corresponds to a named function in `netgeom/`.
 
 ## Network models {#sec-models}
 
 All synthetic ensembles share two controlled quantities: the number of nodes $N$ and the expected mean degree $k$.
-Everything else (clustering, the largest degree, connectedness, path lengths) emerges from the model.
+Everything else, including clustering, the largest degree, connectedness and path lengths, follows from the model.
 
 ### Hyperbolic model {#sec-hyperbolic}
 
@@ -38,13 +38,13 @@ $$
 p_{ij} = \frac{1}{1 + e^{(d_{ij} - R)/(2T)}} .
 $$ {#eq-fermi}
 
-The temperature $T \in (0, 1)$ sets how sharply the probability drops at $d = R$ and therefore controls
+The temperature $T \in (0, 1)$ sets how sharply the probability drops at $d = R$ and thereby controls
 clustering. The scale $R$ is not fixed in advance: for each $(N, T, k, \gamma)$ it is found by bisection so that
 the expected mean degree, $(N-1)\,\mathbb{E}[p_{ij}]$, equals $k$ (`calibrate_hyperbolic_R`; the expectation is
 a Monte Carlo average over $4\times10^5$ random pairs with a fixed seed).
 Unlike the growing PSO model, in which each new node attaches to existing ones, this construction draws all links
-at once from the final coordinates. It is therefore a hyperbolic random graph whose radial profile follows PSO
-with popularity fading.
+at once from the final coordinates. The result is a hyperbolic random graph whose radial profile follows PSO with
+popularity fading.
 
 ### Euclidean Waxman model {#sec-waxman}
 
@@ -60,10 +60,13 @@ local setting $\alpha = 0.1$ is used only at $N = 100$.
 Each network $G$ of an ensemble, synthetic or empirical, is paired with two randomized versions:
 
 - **Erdős–Rényi** $G(n, m)$: a uniformly random graph with the same number of nodes and edges as $G$
-  [@ErdosRenyi1959]. Only the density is kept.
+  [@ErdosRenyi1959]. Only the number of nodes and edges is kept.
 - **Degree-preserving**: $G$ rewired by $10\,m$ double-edge swaps, each replacing edges
   $(a,b),(c,d)$ by $(a,d),(c,b)$ when this creates no self-loop or duplicate edge [@MaslovSneppen2002]. Every node
   keeps its degree; clustering, communities and any geometric locality are randomized.
+
+The edge count and the degree sequence are matched within each pair of a network and its randomized version. Across
+realizations they vary as in the original ensemble.
 
 ### Experimental design {#sec-design}
 
@@ -86,8 +89,8 @@ stored edges).
 
 An ensemble of an empirical network consists of $M = 200$ connected subsamples of 3000 nodes. Each subsample is
 grown by breadth-first search from a uniformly random start node, visiting neighbours in random order, and the
-subgraph induced by the visited nodes is kept. Subsamples of the same network overlap ([Supplementary S6](supplementary.qmd#sec-s-overlap)), so they are not independent realizations of a generative process; we return to this limitation
-in the article.
+subgraph induced by the visited nodes is kept. Subsamples of the same network overlap ([Supplementary S6](supplementary.qmd#sec-s-overlap)), so they are not
+independent realizations of a generative process.
 
 ## Observables {#sec-observables}
 
@@ -138,7 +141,7 @@ ensemble. With the final design no observable had to be removed.
 | How does $M$ affect the result? | 200 random subsets of size $M = 10, \dots, 500$ from the $M = 1000$ references | Fig. 4a–b |
 | Does a parameter change move the leading mode? | $\lvert\cos\rvert$ between $v_1$ of each variation and of the reference, against 500 pairs of disjoint $M=200$ subsets of the reference | Fig. 4c |
 | Is concentration driven by near-duplicate observables? | Group observables linked by $\lvert r\rvert > 0.9$, keep one per group, recompute $\lambda_1/p$ | Fig. 4d |
-| Can the correlation pattern tell models apart? | Distance $D$ between correlation matrices (below) and $\lvert\cos\rvert$ between leading eigenvectors, against two independent ensembles of the same model | Fig. 5b–c |
+| Can the correlation pattern tell models apart? | Distance $D$ between correlation matrices (below) and $\lvert\cos\rvert$ between leading eigenvectors, against two disjoint subsets of the same model; reference configurations only | Fig. 5b–c |
 | Do real networks differ from their randomized versions? | $D$ between two disjoint halves of the subsamples, against one half and the randomized versions of the other half; 200 random splits | Fig. 6b |
 
 : Statistical checks. {#tbl-validation}
@@ -151,7 +154,10 @@ subsets of $M = 200$ networks drawn from the two 1000-network pools; each within
 subsets of $M = 200$ from one pool, so both carry the same sampling noise. Each comparison is repeated 200 times.
 For the real networks, the 200 subsamples are split at random into two halves of 100; the within-network value
 compares the two halves, and the between values compare one half with the Erdős–Rényi or degree-preserving
-versions of the other half, so that no subsample is compared with its own randomization.
+versions of the other half, so that no subsample is compared with its own randomization. Because the repetitions
+draw on the same pools of networks or subsamples, they are not independent: their spread describes resampling
+variation, not independent replication. The same applies to the ensemble-size analysis, in which each subset is
+compared with the full ensemble that contains it.
 
 **Why BCa intervals.** The leading eigenvalue of a sample correlation matrix is biased upwards, and resampling
 networks with replacement duplicates rows, which adds further spurious correlation. Plain percentile intervals are
@@ -159,6 +165,7 @@ therefore shifted upwards. The BCa interval corrects for both the bias and the s
 
 ## Software {#sec-software}
 
-Python 3.12 with NumPy, SciPy, pandas, NetworkX and Matplotlib (versions pinned in `environment.yml`). The
+Python 3.12 with NumPy 2.2, SciPy 1.15, pandas 2.2, NetworkX 3.4.2 and Matplotlib 3.10 (exact versions in
+`environment.yml`). Other NetworkX versions change the community detection and therefore the modularity values. The
 interactive illustrations use Observable JS in Quarto; the models in the browser follow the same equations
 (`js/netmodels.js` in the source of this website).

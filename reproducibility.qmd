@@ -4,13 +4,15 @@ subtitle: "From raw data to every number and figure"
 ---
 
 Every number, table and figure in this work comes from code in the
-[repository](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry) and can be regenerated with
-the commands below. The website itself only reads saved results; rendering it recomputes nothing.
+[research repository](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry) and can be regenerated
+with the commands below. Version 1.0.0 is archived on Zenodo
+([10.5281/zenodo.25464303](https://doi.org/10.5281/zenodo.25464303)); the archive does not contain the third-party
+input networks, which step 0 downloads. The website only reads saved results; rendering it recomputes nothing.
 
 ## Set up
 
 ```bash
-git clone -b development/v1.0.0 https://github.com/curiogen/Signatures-Induced-by-Network-Geometry.git
+git clone -b v1.0.0 https://github.com/curiogen/Signatures-Induced-by-Network-Geometry.git
 cd Signatures-Induced-by-Network-Geometry
 mamba env create -f environment.yml      # or: conda env create -f environment.yml
 mamba activate netgeom
@@ -26,7 +28,7 @@ Each command is run from the folder given in the table.
 
 | Step | Folder | Command | What it does | Time* |
 |---|---|---|---|---|
-| 0 | repository root | `bash data_download.sh` | download twitch/DE from SNAP; verify the checksums of all three networks | < 1 min |
+| 0 | repository root | `bash data_download.sh` | download any of the three input networks that is missing from SNAP and verify the checksums of all three | < 1 min |
 | 1 | `1.0 Generating Networks/1.0.2 Hyperbolic/` | `python PSO-N100.py`, then `python PSO-N1000.py` | hyperbolic ensembles and the 15 observables of every network | < 1 min |
 | 2 | `1.0 Generating Networks/1.0.1 Euclidean/` | `python Waxman100.py` | Waxman ensembles and their observables | < 1 min |
 | 3 | `Real World Data (citation)/`, `(email-Enron)/`, `(twitch)/` | `python citation_subsampling.py`, `python email-sub-sampling.py`, `python twitch-sub-sampling.py` | breadth-first subsamples of the three real networks | ~ 1 min |
@@ -60,7 +62,7 @@ naming them, for example `python PSO-N100.py hyperbolic_ref` or `python er_null.
 | `1.3 Validation/results/` | `summary_numbers.yml` (numbers quoted in the article) and `results_checksums.tsv` (checksums of all results) | yes |
 | `2.0 Figures/source_data/` | the exact numbers plotted in each panel | yes |
 | `2.0 Figures/individual/`, `2.0 Figures/panels/` | single panels and assembled figures (SVG, PDF, PNG) | yes |
-| `data_download.sh` | checksums of the raw data | yes |
+| `data_download.sh` | sources and checksums of the input networks | yes |
 
 : Repository layout. {#tbl-layout}
 

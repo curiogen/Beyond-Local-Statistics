@@ -1,28 +1,25 @@
 # Beyond Local Statistics: Can Collective Network Signatures Reveal Underlying Geometry?
 
-Interactive article, methods, supplementary material and PDF for a study of correlation spectra of structural
-observables across ensembles of hyperbolic, Euclidean (Waxman), randomized and real networks.
+Source of the interactive article, its Methods, Supplementary and Reproducibility pages, and the PDF.
 
 - **Authors**: Aaryan Singh (Jaypee University of Information Technology, Solan, India) and Arvind Iyer
-  (Princess Margaret Cancer Centre, University Health Network, Toronto, Canada; corresponding author). Conducted
-  independently through the CurioGen research mentorship initiative; affiliations are for identification only.
-- **Version**: 0.9, Working Draft (not yet approved by all authors)
-- **Code and numerical results**: the research repository Signatures-Induced-by-Network-Geometry
+  (Princess Margaret Cancer Centre, University Health Network, Toronto, Canada; corresponding author)
+- **Version**: 1.0.0, 20 December 2026
+- **DOI**: [10.5281/zenodo.25464303](https://doi.org/10.5281/zenodo.25464303) (article, code and results)
+- **Website**: <https://curiogen.github.io/Beyond-Local-Statistics/>
+- **Code and numerical results**:
+  [Signatures-Induced-by-Network-Geometry](https://github.com/curiogen/Signatures-Induced-by-Network-Geometry)
 
 ## Rendering
 
-The site renders from the files stored in this repository alone; no analysis is rerun.
-
 ```bash
-quarto render            # website in _site/, and the article as _site/index.pdf
-quarto preview           # live preview while editing
+quarto render            # website in _site/ and the PDF as _site/index.pdf
+quarto preview           # live preview
 ```
 
-Requires [Quarto](https://quarto.org) ≥ 1.6 (the PDF uses Quarto's built-in Typst engine; no LaTeX needed).
-Rendered with Quarto 1.10.
-
-Quarto prints `WARN: OJS block count mismatch` while rendering the article. It refers only to the line numbers that
-Quarto would show in an error message for an interactive cell; the interactive figures are not affected.
+Requires [Quarto](https://quarto.org) 1.10 or later; the PDF uses Quarto's built-in Typst engine. Rendering reads
+the saved results in this repository and recomputes nothing. Quarto prints `WARN: OJS block count mismatch` for the
+article; the warning concerns error-message line numbers only.
 
 ## Contents
 
@@ -30,45 +27,22 @@ Quarto would show in an error message for an interactive cell; the interactive f
 |---|---|
 | `index.qmd` | the article (HTML and PDF) |
 | `methods.qmd`, `supplementary.qmd`, `reproducibility.qmd`, `about.qmd` | further pages |
-| `_includes/` | interactive illustrations (Observable JS) included in the article |
-| `js/netmodels.js` | network models used by the interactive illustrations (same equations as the analysis code) |
-| `figures/` | the assembled figures, copied from the research repository (`2.0 Figures/panels/`) |
-| `data/` | numerical results read by the interactive figures (copies of verified outputs) |
-| `_generated/` | tables included in the pages |
-| `_variables.yml` | every number quoted in the text, inserted as `{{< var name >}}` |
-| `references.bib` | bibliography |
-| `styles.scss`, `assets/` | design and logo |
-| `_authors.yml` | the single source of author, affiliation and publication metadata |
-| `_typst/` | the PDF title block (Quarto's Typst partials, adapted to show affiliations, links and correspondence) |
-| `tools/sync_metadata.py` | writes the author sections, back matter, citation block, `CITATION.cff` and `.zenodo.json` from `_authors.yml` |
+| `_includes/`, `js/netmodels.js` | interactive illustrations (Observable JS) and the models they simulate |
+| `figures/`, `data/`, `_generated/`, `_variables.yml` | figures, data, tables and quoted numbers, copied from the research repository by `build_web_data.py` |
+| `_authors.yml` | author, affiliation and publication metadata (single source) |
+| `tools/sync_metadata.py` | writes `_generated/` author sections, back matter, citation, `CITATION.cff` and `.zenodo.json` |
+| `_typst/` | PDF title block, page style and the filter that turns links between pages into website links |
+| `references.bib`, `styles.scss`, `assets/` | bibliography, design and logo |
 
-## Author and publication metadata
-
-All author information, affiliations, contributions and the statements at the end of the article (disclaimer,
-funding, AI assistance, data and code availability) are kept in `_authors.yml`. After editing it, run
-
-```bash
-python tools/sync_metadata.py ../Signatures-Induced-by-Network-Geometry   # path to the research repository is optional
-```
-
-which updates the generated sections here and `CITATION.cff` and `.zenodo.json` in both repositories.
-
-## Updating from a new analysis run
-
-`figures/`, `data/`, `_generated/` and `_variables.yml` are produced by the research repository. After the analysis
-has been rerun there, copy the new outputs with
-
-```bash
-python build_web_data.py /path/to/Signatures-Induced-by-Network-Geometry
-```
-
-(Python with pandas and PyYAML, and the research repository's `netgeom` package, which the script imports from the
-given path). The script recomputes nothing. Check `git diff` afterwards: if the analysis reproduced exactly, only
-file timestamps change.
+After editing `_authors.yml`, run `python tools/sync_metadata.py ../Signatures-Induced-by-Network-Geometry`. After
+a new analysis run, run `python build_web_data.py ../Signatures-Induced-by-Network-Geometry`.
 
 ## Deployment
 
-`.github/workflows/publish.yml` renders the site (HTML and PDF) and deploys it to GitHub Pages at
-<https://curiogen.github.io/Beyond-Local-Statistics/> on every push to `main`. The workflow does nothing while
-the repository is private; it publishes once the repository is public and Settings → Pages → Source is set to
-"GitHub Actions".
+`.github/workflows/publish.yml` renders the site and deploys it to GitHub Pages on every push to `main`, once the
+repository is public and Settings → Pages → Source is set to "GitHub Actions".
+
+## Licence
+
+Article text and figures: CC BY 4.0 ([`LICENSE-CC-BY-4.0.txt`](LICENSE-CC-BY-4.0.txt)). Code: MIT
+([`LICENSE`](LICENSE)). Details: [`LICENSES.md`](LICENSES.md).

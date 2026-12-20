@@ -42,10 +42,10 @@ html`<div class="rx-grid">
 ```
 
 ::: {.ill-caption}
-**Same concentration, different mechanisms.** Reference ensembles of the four models (N = 100, mean degree 6, 200
-networks each). Statistics of individual networks, such as transitivity or the four-point δ, separate the models
-clearly. The leading-mode share of the observable correlation matrix does not separate geometry from randomness:
-both randomized versions of the hyperbolic networks (ER, Erdős–Rényi; Deg.-pres., degree-preserving) are *more*
+**Similar concentration, different mechanisms.** Reference ensembles of the four models (N = 100, mean degree 6,
+200 networks each). Statistics of individual networks, such as transitivity or the four-point δ, separate the models
+clearly. The leading-mode share of the observable correlation matrix does not separate the hyperbolic model from
+its randomized versions: both randomized versions of the hyperbolic networks (ER, Erdős–Rényi; Deg.-pres., degree-preserving) are *more*
 concentrated than the hyperbolic networks themselves.
 :::
 :::
